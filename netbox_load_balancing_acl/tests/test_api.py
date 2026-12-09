@@ -227,5 +227,10 @@ class LBFrontendTuningAPITest(_CRUD):
         cls.create_data = [
             {"listener": new[0].pk, "custom_options": "option redispatch"},
             {"listener": new[1].pk, "client_auth_cas": [cas[0].pk, cas[1].pk]},
-            {"listener": new[2].pk, "client_auth_cas": [cas[1].pk], "timeout_client": 120},
+            {
+                "listener": new[2].pk,
+                "client_auth_cas": [cas[1].pk],
+                "timeout_client": 120,
+                "client_cert_exempt_hosts": ["canary.example.com"],
+            },
         ]

@@ -474,6 +474,41 @@ class LBFrontendTuningClientAuthModelTest(TestCase):
         self.assertEqual(list(self.cf.lb_frontend_tunings.all()), [tuning])
 
 
+class LBFrontendTuningClientCertExemptHostsTest(TestCase):
+    """Hosts an mTLS frontend lets through without a client certificate (issue #1)."""
+
+    def test_defaults_empty(self):
+        tuning = make_listener("plain-exempt").tuning
+        tuning.full_clean()
+        self.assertEqual(tuning.client_cert_exempt_hosts, [])
+
+    def test_hosts_saved_in_order(self):
+        tuning = make_listener("receiver-exempt").tuning
+        tuning.client_cert_exempt_hosts = ["canary.example.com", "health.example.net"]
+        tuning.full_clean()
+        tuning.save()
+        self.assertEqual(
+            LBFrontendTuning.objects.get(pk=tuning.pk).client_cert_exempt_hosts,
+            ["canary.example.com", "health.example.net"],
+        )
+
+    def test_invalid_hosts_rejected(self):
+        tuning = make_listener("bad-exempt").tuning
+        bad_hosts = [
+            "Canary.example.com",
+            "localhost",
+            "-a.example.com",
+            "a..example.com",
+            "a.example.com.",
+            "has space.example.com",
+            "x" * 64 + ".example.com",
+        ]
+        for bad in bad_hosts:
+            tuning.client_cert_exempt_hosts = [bad]
+            with self.subTest(host=bad), self.assertRaises(ValidationError):
+                tuning.full_clean()
+
+
 class EdgeRequestTimeoutTest(TestCase):
     """Edge timeouts are NetBox intent with a default 1 s past Cloudflare's fixed origin timeout:
     every pool/listener gets a tuning row automatically, and nothing may be set at or below

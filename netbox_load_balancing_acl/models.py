@@ -8,7 +8,7 @@ scheme redirects) carry no ACL/pool — modeling them natively lets an adopted f
 reproduce its whole action array at 0-diff instead of dropping the non-routing actions."""
 
 from django.core.exceptions import ValidationError
-from django.core.validators import MaxValueValidator, MinValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
 from django.db import models
 from django.urls import reverse
 from netbox.models import NetBoxModel
@@ -22,6 +22,14 @@ from .choices import LBRoutingActionTypeChoices, LBRoutingMatchTypeChoices, LBRo
 # that gives up on a slow request — never the edge (operator directive 2026-10-08).
 CLOUDFLARE_ORIGIN_TIMEOUT_SECONDS = 100
 EDGE_REQUEST_TIMEOUT_SECONDS = CLOUDFLARE_ORIGIN_TIMEOUT_SECONDS + 1
+
+# A lower-case DNS hostname (RFC 1123 labels, at least two of them): what an HAProxy `hdr(host)`
+# match compares against.
+HOSTNAME_MAX_LENGTH = 253
+hostname_validator = RegexValidator(
+    r"^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$",
+    "Enter a lower-case hostname, e.g. canary.example.com.",
+)
 
 
 class LBRoutingRule(NetBoxModel):
@@ -582,6 +590,13 @@ class LBFrontendTuning(NetBoxModel):
         validators=[MinValueValidator(EDGE_REQUEST_TIMEOUT_SECONDS)],
         help_text="Seconds a client connection may stay inactive (HAProxy `timeout client`). Must "
         "exceed Cloudflare's fixed origin timeout so the edge never cuts a request first.",
+    )
+    client_cert_exempt_hosts = ArrayField(
+        models.CharField(max_length=HOSTNAME_MAX_LENGTH, validators=[hostname_validator]),
+        default=list,
+        blank=True,
+        help_text="Hosts the frontend lets through without a client certificate where it enforces "
+        "one at the HTTP layer (e.g. a health-check host a CDN monitor probes). Empty = no exemption.",
     )
 
     class Meta:

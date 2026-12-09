@@ -142,10 +142,16 @@ class LBFrontendTuningFilterSet(NetBoxModelFilterSet):
     client_auth_ca_id = django_filters.ModelMultipleChoiceFilter(
         field_name="client_auth_cas", queryset=PkiCertificateAuthority.objects.all(), label="Client-auth CA (ID)"
     )
+    client_cert_exempt_host = django_filters.CharFilter(
+        method="filter_exempt_host", label="Client-certificate exempt host"
+    )
 
     class Meta:
         model = LBFrontendTuning
         fields = ["id"]
+
+    def filter_exempt_host(self, queryset, name, value):
+        return queryset.filter(client_cert_exempt_hosts__contains=[value.lower()]) if value else queryset
 
     def search(self, queryset, name, value):
         return queryset.filter(Q(listener__name__icontains=value))
