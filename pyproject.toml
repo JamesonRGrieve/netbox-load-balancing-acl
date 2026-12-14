@@ -26,6 +26,10 @@ Repository = "https://github.com/JamesonRGrieve/netbox-load-balancing-acl"
 [tool.setuptools.packages.find]
 include = ["netbox_load_balancing_acl*"]
 
+[tool.setuptools.package-data]
+# Templates must ship in the wheel: prod installs a non-editable wheel from git.
+netbox_load_balancing_acl = ["templates/**/*.html"]
+
 [tool.black]
 line-length = 100
 

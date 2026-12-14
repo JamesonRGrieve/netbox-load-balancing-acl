@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from netbox.views import generic
 from . import filtersets, forms, models, tables
+from .detail import GenericDetailView
 
 
-class LBRoutingRuleView(generic.ObjectView):
+class LBRoutingRuleView(GenericDetailView):
     queryset = models.LBRoutingRule.objects.all()
 
 
@@ -28,7 +29,7 @@ class LBRoutingRuleBulkDeleteView(generic.BulkDeleteView):
     table = tables.LBRoutingRuleTable
 
 
-class LBAclView(generic.ObjectView):
+class LBAclView(GenericDetailView):
     queryset = models.LBAcl.objects.all()
 
 
@@ -53,7 +54,7 @@ class LBAclBulkDeleteView(generic.BulkDeleteView):
     table = tables.LBAclTable
 
 
-class LBListenerCertificateView(generic.ObjectView):
+class LBListenerCertificateView(GenericDetailView):
     queryset = models.LBListenerCertificate.objects.all()
 
 
@@ -78,7 +79,7 @@ class LBListenerCertificateBulkDeleteView(generic.BulkDeleteView):
     table = tables.LBListenerCertificateTable
 
 
-class LBMemberHAView(generic.ObjectView):
+class LBMemberHAView(GenericDetailView):
     queryset = models.LBMemberHA.objects.all()
 
 
