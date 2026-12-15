@@ -86,8 +86,8 @@ class LBClientAuthVerifyChoices(ChoiceSet):
     NONE = "none"
     OPTIONAL = "optional"
     REQUIRED = "required"
-    CHOICES = [
+    CHOICES = (
         (NONE, "None", "gray"),
         (OPTIONAL, "Optional", "orange"),
         (REQUIRED, "Required", "green"),
-    ]
+    )

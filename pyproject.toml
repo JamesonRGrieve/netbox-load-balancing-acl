@@ -18,7 +18,7 @@ classifiers = [
     "Framework :: Django",
     "Programming Language :: Python :: 3",
 ]
-dependencies = ["netbox-load-balancing"]
+dependencies = ["netbox-load-balancing", "netbox-pki", "netbox-services"]
 
 [project.urls]
 Repository = "https://github.com/JamesonRGrieve/netbox-load-balancing-acl"

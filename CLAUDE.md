@@ -64,7 +64,7 @@ mount `pools`, 1-per-backend — NOT `VirtualIPPool`, which is the frontend VIP 
 
 | File | Responsibility |
 |------|----------------|
-| `__init__.py` | `PluginConfig` — name `netbox_load_balancing_acl`, `base_url='lb-acl'`, `required_plugins=["netbox_load_balancing"]`, min/max NetBox version |
+| `__init__.py` | `PluginConfig` — name `netbox_load_balancing_acl`, `base_url='lb-acl'`, `required_plugins = ("netbox_load_balancing", "netbox_pki", "netbox_services")` (pki: `LBListenerCertificate.certificate`; services: typed ORM access through `netbox_services.orm`, card 593), min/max NetBox version |
 | `choices.py` | `LBRoutingMatchTypeChoices`: host / sni / path_prefix |
 | `models.py` | The single `LBRoutingRule` model (see §Model) |
 | `migrations/` | hand-authored (NetBox disables `makemigrations` in prod); verify with `makemigrations --check --dry-run` on an ephemeral NetBox |

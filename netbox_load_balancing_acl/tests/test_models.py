@@ -42,25 +42,26 @@ from netbox_load_balancing_acl.models import (
 )
 from netbox_pki.choices import CATypeChoices
 from netbox_pki.models import PkiCertificate, PkiCertificateAuthority
+from netbox_services.orm import manager
 
 
 def make_listener(name="fe"):
-    service = LBService.objects.create(name=f"svc-{name}", reference=f"ref-{name}")
-    return Listener.objects.create(name=name, service=service, port=443)
+    service = manager(LBService).create(name=f"svc-{name}", reference=f"ref-{name}")
+    return manager(Listener).create(name=name, service=service, port=443)
 
 
 def make_pool(name="pool"):
-    return Pool.objects.create(name=name)
+    return manager(Pool).create(name=name)
 
 
 def make_member(name, address):
-    ip = IPAddress.objects.create(address=address)
-    return Member.objects.create(name=name, reference=f"ref-{name}", ip_address=ip)
+    ip = manager(IPAddress).create(address=address)
+    return manager(Member).create(name=name, reference=f"ref-{name}", ip_address=ip)
 
 
 def make_assignment(target, member):
-    return MemberAssignment.objects.create(
-        assigned_object_type=ContentType.objects.get_for_model(target),
+    return manager(MemberAssignment).create(
+        assigned_object_type=manager(ContentType).get_for_model(target),
         assigned_object_id=target.pk,
         member=member,
     )
@@ -73,7 +74,7 @@ class LBRoutingRuleModelTest(TestCase):
         cls.pool = make_pool("pool1")
 
     def test_create_str_url_color_defaults(self):
-        r = LBRoutingRule.objects.create(
+        r = manager(LBRoutingRule).create(
             listener=self.listener,
             match_type=LBRoutingMatchTypeChoices.HOST,
             pattern="erp.zephyrex.ca",
@@ -86,7 +87,7 @@ class LBRoutingRuleModelTest(TestCase):
         self.assertEqual(r.get_match_type_color(), "blue")
 
     def test_unique_listener_order(self):
-        LBRoutingRule.objects.create(
+        manager(LBRoutingRule).create(
             listener=self.listener,
             match_type=LBRoutingMatchTypeChoices.HOST,
             pattern="a.example",
@@ -94,7 +95,7 @@ class LBRoutingRuleModelTest(TestCase):
             order=10,
         )
         with self.assertRaises(IntegrityError), transaction.atomic():
-            LBRoutingRule.objects.create(
+            manager(LBRoutingRule).create(
                 listener=self.listener,
                 match_type=LBRoutingMatchTypeChoices.SNI,
                 pattern="b.example",
@@ -104,14 +105,14 @@ class LBRoutingRuleModelTest(TestCase):
 
     def test_same_order_distinct_listeners_allowed(self):
         other = make_listener("fe2")
-        LBRoutingRule.objects.create(
+        manager(LBRoutingRule).create(
             listener=self.listener,
             match_type=LBRoutingMatchTypeChoices.HOST,
             pattern="a.example",
             target_pool=self.pool,
             order=5,
         )
-        r2 = LBRoutingRule.objects.create(
+        r2 = manager(LBRoutingRule).create(
             listener=other,
             match_type=LBRoutingMatchTypeChoices.HOST,
             pattern="a.example",
@@ -121,7 +122,7 @@ class LBRoutingRuleModelTest(TestCase):
         self.assertEqual(r2.order, 5)
 
     def test_cascade_from_listener(self):
-        r = LBRoutingRule.objects.create(
+        r = manager(LBRoutingRule).create(
             listener=self.listener,
             match_type=LBRoutingMatchTypeChoices.PATH_PREFIX,
             pattern="/api",
@@ -129,11 +130,11 @@ class LBRoutingRuleModelTest(TestCase):
         )
         pk = r.pk
         self.listener.delete()
-        self.assertFalse(LBRoutingRule.objects.filter(pk=pk).exists())
+        self.assertFalse(manager(LBRoutingRule).filter(pk=pk).exists())
 
     def test_protect_target_pool(self):
         protected_pool = make_pool("protected")
-        LBRoutingRule.objects.create(
+        manager(LBRoutingRule).create(
             listener=self.listener,
             match_type=LBRoutingMatchTypeChoices.HOST,
             pattern="keep.example",
@@ -145,7 +146,7 @@ class LBRoutingRuleModelTest(TestCase):
     # ── action-type generalization (header / redirect / match-variants) ──
 
     def test_use_backend_is_default_action(self):
-        r = LBRoutingRule.objects.create(
+        r = manager(LBRoutingRule).create(
             listener=self.listener,
             match_type=LBRoutingMatchTypeChoices.HOST_MATCHES,
             pattern="erp.zephyrex.ca",
@@ -156,7 +157,7 @@ class LBRoutingRuleModelTest(TestCase):
         self.assertEqual(r.get_action_type_color(), "blue")
 
     def test_header_action_no_pool(self):
-        r = LBRoutingRule.objects.create(
+        r = manager(LBRoutingRule).create(
             listener=self.listener,
             action_type=LBRoutingActionTypeChoices.SET_HEADER_REQUEST,
             header_name="X-Forwarded-Proto",
@@ -168,7 +169,7 @@ class LBRoutingRuleModelTest(TestCase):
         self.assertIn("X-Forwarded-Proto", str(r))
 
     def test_redirect_action_no_pool(self):
-        r = LBRoutingRule.objects.create(
+        r = manager(LBRoutingRule).create(
             listener=self.listener,
             action_type=LBRoutingActionTypeChoices.REDIRECT,
             redirect_rule="scheme https code 301",
@@ -344,7 +345,7 @@ class LBRoutingRuleModelTest(TestCase):
             r.clean()
 
     def test_default_backend_action(self):
-        r = LBRoutingRule.objects.create(
+        r = manager(LBRoutingRule).create(
             listener=self.listener,
             action_type=LBRoutingActionTypeChoices.DEFAULT_BACKEND,
             target_pool=self.pool,
@@ -372,7 +373,7 @@ class LBAclModelTest(TestCase):
         cls.listener = make_listener("fe-acl")
 
     def test_create_and_str(self):
-        a = LBAcl.objects.create(
+        a = manager(LBAcl).create(
             listener=self.listener,
             order=0,
             name="acl_mail",
@@ -385,29 +386,29 @@ class LBAclModelTest(TestCase):
 
     def test_duplicate_names_allowed(self):
         # pfSense permits two ACLs with the same name (OR of conditions) — distinct order.
-        LBAcl.objects.create(
+        manager(LBAcl).create(
             listener=self.listener,
             order=0,
             name="acl_wp_bighearts",
             match_type=LBRoutingMatchTypeChoices.HOST_CONTAINS,
             pattern="x.com",
         )
-        a2 = LBAcl.objects.create(
+        a2 = manager(LBAcl).create(
             listener=self.listener,
             order=1,
             name="acl_wp_bighearts",
             match_type=LBRoutingMatchTypeChoices.HOST_MATCHES,
             pattern="x.com",
         )
-        self.assertEqual(LBAcl.objects.filter(name="acl_wp_bighearts").count(), 2)
+        self.assertEqual(manager(LBAcl).filter(name="acl_wp_bighearts").count(), 2)
         self.assertEqual(a2.order, 1)
 
     def test_unique_listener_order(self):
-        LBAcl.objects.create(
+        manager(LBAcl).create(
             listener=self.listener, order=5, name="a", match_type=LBRoutingMatchTypeChoices.HOST_MATCHES, pattern="a"
         )
         with self.assertRaises(IntegrityError), transaction.atomic():
-            LBAcl.objects.create(
+            manager(LBAcl).create(
                 listener=self.listener,
                 order=5,
                 name="b",
@@ -426,51 +427,51 @@ class LBMemberHAModelTest(TestCase):
         cls.mirror_assignment = make_assignment(cls.pool, cls.mirror)
 
     def test_defaults_to_backup(self):
-        ha = LBMemberHA.objects.create(assignment=self.mirror_assignment)
+        ha = manager(LBMemberHA).create(assignment=self.mirror_assignment)
         ha.full_clean()
         self.assertTrue(ha.backup)
         self.assertIn("backup", str(ha))
         self.assertIn("/plugins/lb-acl/member-ha/", ha.get_absolute_url())
 
     def test_member_and_pool_properties(self):
-        ha = LBMemberHA.objects.create(assignment=self.mirror_assignment)
+        ha = manager(LBMemberHA).create(assignment=self.mirror_assignment)
         self.assertEqual(ha.member, self.mirror)
         self.assertEqual(ha.pool, self.pool)
 
     def test_explicit_active_role(self):
-        ha = LBMemberHA.objects.create(assignment=self.primary_assignment, backup=False)
+        ha = manager(LBMemberHA).create(assignment=self.primary_assignment, backup=False)
         ha.full_clean()
         self.assertIn("active", str(ha))
 
     def test_one_role_per_assignment(self):
-        LBMemberHA.objects.create(assignment=self.mirror_assignment)
+        manager(LBMemberHA).create(assignment=self.mirror_assignment)
         with self.assertRaises(IntegrityError), transaction.atomic():
-            LBMemberHA.objects.create(assignment=self.mirror_assignment, backup=False)
+            manager(LBMemberHA).create(assignment=self.mirror_assignment, backup=False)
 
     def test_cascade_from_assignment(self):
-        ha = LBMemberHA.objects.create(assignment=self.mirror_assignment)
+        ha = manager(LBMemberHA).create(assignment=self.mirror_assignment)
         pk = ha.pk
         self.mirror_assignment.delete()
-        self.assertFalse(LBMemberHA.objects.filter(pk=pk).exists())
+        self.assertFalse(manager(LBMemberHA).filter(pk=pk).exists())
 
     def test_clean_rejects_health_monitor_assignment(self):
-        monitor = HealthMonitor.objects.create(name="wp-http-check")
+        monitor = manager(HealthMonitor).create(name="wp-http-check")
         ha = LBMemberHA(assignment=make_assignment(monitor, self.mirror))
         with self.assertRaises(ValidationError):
             ha.clean()
 
     def test_member_port_defaults_null(self):
         # Absent override => fall back to the pool's member_port (unchanged behaviour).
-        ha = LBMemberHA.objects.create(assignment=self.mirror_assignment)
+        ha = manager(LBMemberHA).create(assignment=self.mirror_assignment)
         ha.full_clean()
         self.assertIsNone(ha.member_port)
 
     def test_member_port_override_accepted(self):
         # §2133: the house-edge backup forwards to the mTLS Receiver on :443 while the
         # pool's primary WordPress members stay :80.
-        ha = LBMemberHA.objects.create(assignment=self.mirror_assignment, member_port=443)
+        ha = manager(LBMemberHA).create(assignment=self.mirror_assignment, member_port=443)
         ha.full_clean()
-        self.assertEqual(LBMemberHA.objects.get(pk=ha.pk).member_port, 443)
+        self.assertEqual(manager(LBMemberHA).get(pk=ha.pk).member_port, 443)
 
     def test_member_port_out_of_range_rejected(self):
         ha = LBMemberHA(assignment=self.mirror_assignment, member_port=70000)
@@ -484,10 +485,10 @@ class LBFrontendTuningClientAuthModelTest(TestCase):
 
     @classmethod
     def setUpTestData(cls):
-        cls.cf = PkiCertificateAuthority.objects.create(
+        cls.cf = manager(PkiCertificateAuthority).create(
             name="cf-origin-pull", ca_type=CATypeChoices.EXTERNAL, trust_refid="6a9ac549cc8d0"
         )
-        cls.failover = PkiCertificateAuthority.objects.create(
+        cls.failover = manager(PkiCertificateAuthority).create(
             name="omg-edge-failover CA 2026", ca_type=CATypeChoices.SELF_SIGNED, trust_refid="0e2133fa11ca0"
         )
 
@@ -500,7 +501,7 @@ class LBFrontendTuningClientAuthModelTest(TestCase):
         tuning = make_listener("receiver").tuning
         tuning.client_auth_cas.set([self.cf, self.failover])
         tuning.full_clean()
-        stored = LBFrontendTuning.objects.get(pk=tuning.pk)
+        stored = manager(LBFrontendTuning).get(pk=tuning.pk)
         self.assertEqual(
             sorted(stored.client_auth_cas.values_list("trust_refid", flat=True)), ["0e2133fa11ca0", "6a9ac549cc8d0"]
         )
@@ -509,7 +510,7 @@ class LBFrontendTuningClientAuthModelTest(TestCase):
         tuning = make_listener("drop").tuning
         tuning.client_auth_cas.set([self.cf, self.failover])
         self.failover.delete()
-        self.assertEqual(list(LBFrontendTuning.objects.get(pk=tuning.pk).client_auth_cas.all()), [self.cf])
+        self.assertEqual(list(manager(LBFrontendTuning).get(pk=tuning.pk).client_auth_cas.all()), [self.cf])
 
     def test_reverse_accessor_from_ca(self):
         tuning = make_listener("rev").tuning
@@ -531,7 +532,7 @@ class LBFrontendTuningClientCertExemptHostsTest(TestCase):
         tuning.full_clean()
         tuning.save()
         self.assertEqual(
-            LBFrontendTuning.objects.get(pk=tuning.pk).client_cert_exempt_hosts,
+            manager(LBFrontendTuning).get(pk=tuning.pk).client_cert_exempt_hosts,
             ["canary.example.com", "health.example.net"],
         )
 
@@ -567,7 +568,7 @@ class LBFrontendTuningClientAuthVerifyTest(TestCase):
                 tuning.client_auth_verify = mode
                 tuning.full_clean()
                 tuning.save()
-                self.assertEqual(LBFrontendTuning.objects.get(pk=tuning.pk).client_auth_verify, mode)
+                self.assertEqual(manager(LBFrontendTuning).get(pk=tuning.pk).client_auth_verify, mode)
 
     def test_unknown_mode_rejected(self) -> None:
         tuning = make_listener("verify-bad").tuning
@@ -582,12 +583,12 @@ class EdgeRequestTimeoutTest(TestCase):
     Cloudflare's timeout (the edge must never cut a request first)."""
 
     def test_new_pool_gets_backend_tuning_with_default(self):
-        tuning = LBBackendTuning.objects.get(pool=make_pool("auto-pool"))
+        tuning = manager(LBBackendTuning).get(pool=make_pool("auto-pool"))
         self.assertEqual(tuning.timeout_server, CLOUDFLARE_ORIGIN_TIMEOUT_SECONDS + 1)
         self.assertEqual(tuning.timeout_server, EDGE_REQUEST_TIMEOUT_SECONDS)
 
     def test_new_listener_gets_frontend_tuning_with_default(self):
-        tuning = LBFrontendTuning.objects.get(listener=make_listener("auto-fe"))
+        tuning = manager(LBFrontendTuning).get(listener=make_listener("auto-fe"))
         self.assertEqual(tuning.timeout_client, EDGE_REQUEST_TIMEOUT_SECONDS)
 
     def test_timeouts_at_or_below_cloudflare_rejected(self):
@@ -605,39 +606,41 @@ class EdgeRequestTimeoutTest(TestCase):
         backend.timeout_server = 300
         backend.full_clean()
         backend.save()
-        self.assertEqual(LBBackendTuning.objects.get(pk=backend.pk).timeout_server, 300)
+        self.assertEqual(manager(LBBackendTuning).get(pk=backend.pk).timeout_server, 300)
 
     def test_saving_existing_pool_does_not_duplicate_tuning(self):
         pool = make_pool("resave")
         pool.description = "edited"
         pool.save()
-        self.assertEqual(LBBackendTuning.objects.filter(pool=pool).count(), 1)
+        self.assertEqual(manager(LBBackendTuning).filter(pool=pool).count(), 1)
 
     def test_backfill_creates_rows_only_where_missing(self):
         # Pools/listeners that predate the signal (rows removed here to simulate them) are
         # backfilled by migration 0013 with the default; existing rows are left untouched.
         untuned_pool = make_pool("legacy-pool")
         untuned_fe = make_listener("legacy-fe")
-        LBBackendTuning.objects.filter(pool=untuned_pool).delete()
-        LBFrontendTuning.objects.filter(listener=untuned_fe).delete()
+        manager(LBBackendTuning).filter(pool=untuned_pool).delete()
+        manager(LBFrontendTuning).filter(listener=untuned_fe).delete()
         kept = make_pool("kept-pool").tuning
         kept.timeout_server = 200
         kept.save()
         migration = importlib.import_module("netbox_load_balancing_acl.migrations.0013_edge_request_timeouts")
         migration.backfill_tuning_rows(django_apps, None)
-        self.assertEqual(LBBackendTuning.objects.get(pool=untuned_pool).timeout_server, EDGE_REQUEST_TIMEOUT_SECONDS)
-        self.assertEqual(LBFrontendTuning.objects.get(listener=untuned_fe).timeout_client, EDGE_REQUEST_TIMEOUT_SECONDS)
-        self.assertEqual(LBBackendTuning.objects.get(pk=kept.pk).timeout_server, 200)
-        self.assertEqual(LBBackendTuning.objects.filter(pool=untuned_pool).count(), 1)
+        self.assertEqual(manager(LBBackendTuning).get(pool=untuned_pool).timeout_server, EDGE_REQUEST_TIMEOUT_SECONDS)
+        self.assertEqual(
+            manager(LBFrontendTuning).get(listener=untuned_fe).timeout_client, EDGE_REQUEST_TIMEOUT_SECONDS
+        )
+        self.assertEqual(manager(LBBackendTuning).get(pk=kept.pk).timeout_server, 200)
+        self.assertEqual(manager(LBBackendTuning).filter(pool=untuned_pool).count(), 1)
 
 
 class LBListenerCertificateCertificateTest(TestCase):
     """N2: a listener certificate links the netbox-pki certificate its refid holds; pki keeps it from deletion."""
 
     def test_link_round_trips_and_protects_the_certificate(self) -> None:
-        ca = PkiCertificateAuthority.objects.create(name="le-n2", ca_type=CATypeChoices.EXTERNAL)
-        cert = PkiCertificate.objects.create(common_name="n2.example.com", ca=ca, key_ref="prod/example/pki/n2/key")
-        binding = LBListenerCertificate.objects.create(
+        ca = manager(PkiCertificateAuthority).create(name="le-n2", ca_type=CATypeChoices.EXTERNAL)
+        cert = manager(PkiCertificate).create(common_name="n2.example.com", ca=ca, key_ref="prod/example/pki/n2/key")
+        binding = manager(LBListenerCertificate).create(
             listener=make_listener("n2"), order=0, ssl_certificate="6aa9d1f6cda55", certificate=cert
         )
         self.assertEqual(list(cert.listener_bindings.all()), [binding])
@@ -645,5 +648,5 @@ class LBListenerCertificateCertificateTest(TestCase):
             cert.delete()
 
     def test_link_is_optional(self) -> None:
-        binding = LBListenerCertificate.objects.create(listener=make_listener("n2b"), order=0, ssl_certificate="x1")
+        binding = manager(LBListenerCertificate).create(listener=make_listener("n2b"), order=0, ssl_certificate="x1")
         self.assertIsNone(binding.certificate)

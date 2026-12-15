@@ -21,47 +21,48 @@ from netbox_load_balancing_acl.filtersets import (
 from netbox_load_balancing_acl.models import LBFrontendTuning, LBMemberHA, LBRoutingRule
 from netbox_pki.choices import CATypeChoices
 from netbox_pki.models import PkiCertificateAuthority
+from netbox_services.orm import manager
 
 
 def _listener(name):
-    service = LBService.objects.create(name=f"svc-{name}", reference=f"ref-{name}")
-    return Listener.objects.create(name=name, service=service, port=443)
+    service = manager(LBService).create(name=f"svc-{name}", reference=f"ref-{name}")
+    return manager(Listener).create(name=name, service=service, port=443)
 
 
 def _assignment(pool, name, address):
-    ip = IPAddress.objects.create(address=address)
-    member = Member.objects.create(name=name, reference=f"ref-{name}", ip_address=ip)
-    return MemberAssignment.objects.create(
-        assigned_object_type=ContentType.objects.get_for_model(pool),
+    ip = manager(IPAddress).create(address=address)
+    member = manager(Member).create(name=name, reference=f"ref-{name}", ip_address=ip)
+    return manager(MemberAssignment).create(
+        assigned_object_type=manager(ContentType).get_for_model(pool),
         assigned_object_id=pool.pk,
         member=member,
     )
 
 
 class LBRoutingRuleFilterSetTest(TestCase):
-    queryset = LBRoutingRule.objects.all()
+    queryset = manager(LBRoutingRule).all()
 
     @classmethod
     def setUpTestData(cls):
         cls.l1 = _listener("fe1")
         cls.l2 = _listener("fe2")
-        cls.p1 = Pool.objects.create(name="pool1")
-        cls.p2 = Pool.objects.create(name="pool2")
-        LBRoutingRule.objects.create(
+        cls.p1 = manager(Pool).create(name="pool1")
+        cls.p2 = manager(Pool).create(name="pool2")
+        manager(LBRoutingRule).create(
             listener=cls.l1,
             match_type=LBRoutingMatchTypeChoices.HOST,
             pattern="erp.zephyrex.ca",
             target_pool=cls.p1,
             order=10,
         )
-        LBRoutingRule.objects.create(
+        manager(LBRoutingRule).create(
             listener=cls.l1,
             match_type=LBRoutingMatchTypeChoices.SNI,
             pattern="secure.zephyrex.ca",
             target_pool=cls.p2,
             order=20,
         )
-        LBRoutingRule.objects.create(
+        manager(LBRoutingRule).create(
             listener=cls.l2,
             match_type=LBRoutingMatchTypeChoices.PATH_PREFIX,
             pattern="/api",
@@ -86,7 +87,7 @@ class LBRoutingRuleFilterSetTest(TestCase):
         self.assertEqual(LBRoutingRuleFilterSet({"q": "fe2"}, self.queryset).qs.count(), 1)
 
     def test_path_scope(self):
-        LBRoutingRule.objects.create(
+        manager(LBRoutingRule).create(
             listener=self.l2,
             action_type="http-request_set-path",
             match_type=LBRoutingMatchTypeChoices.HOST,
@@ -104,19 +105,19 @@ class LBRoutingRuleFilterSetTest(TestCase):
 
 
 class LBMemberHAFilterSetTest(TestCase):
-    queryset = LBMemberHA.objects.all()
+    queryset = manager(LBMemberHA).all()
 
     @classmethod
     def setUpTestData(cls):
-        cls.tolley = Pool.objects.create(name="wp_tolley_pool")
-        cls.parker = Pool.objects.create(name="wp_parker_pool")
+        cls.tolley = manager(Pool).create(name="wp_tolley_pool")
+        cls.parker = manager(Pool).create(name="wp_parker_pool")
         tolley_primary = _assignment(cls.tolley, "tolley-wordpress", "203.0.113.6/25")
         cls.tolley_mirror = _assignment(cls.tolley, "tolley-mirror", "198.18.0.6/24")
         parker_mirror = _assignment(cls.parker, "parker-mirror", "198.18.0.19/24")
 
-        LBMemberHA.objects.create(assignment=tolley_primary, backup=False)
-        LBMemberHA.objects.create(assignment=cls.tolley_mirror, backup=True, description="house mirror")
-        LBMemberHA.objects.create(assignment=parker_mirror, backup=True)
+        manager(LBMemberHA).create(assignment=tolley_primary, backup=False)
+        manager(LBMemberHA).create(assignment=cls.tolley_mirror, backup=True, description="house mirror")
+        manager(LBMemberHA).create(assignment=parker_mirror, backup=True)
 
     def test_pool_id(self):
         self.assertEqual(LBMemberHAFilterSet({"pool_id": [self.tolley.pk]}, self.queryset).qs.count(), 2)
@@ -138,11 +139,11 @@ class LBMemberHAFilterSetTest(TestCase):
 
 
 class LBFrontendTuningFilterSetTest(TestCase):
-    queryset = LBFrontendTuning.objects.all()
+    queryset = manager(LBFrontendTuning).all()
 
     @classmethod
     def setUpTestData(cls):
-        cls.failover = PkiCertificateAuthority.objects.create(
+        cls.failover = manager(PkiCertificateAuthority).create(
             name="omg-edge-failover CA 2026", ca_type=CATypeChoices.SELF_SIGNED, trust_refid="0e2133fa11ca0"
         )
         # Listeners get their tuning row on creation (signals.py).
