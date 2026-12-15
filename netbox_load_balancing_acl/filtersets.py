@@ -67,7 +67,9 @@ class LBListenerCertificateFilterSet(NetBoxModelFilterSet):
         model = LBListenerCertificate
         fields = ["id", "order", "ssl_certificate"]
 
-    def search(self, queryset: QuerySet[LBListenerCertificate], name: str, value: str) -> QuerySet[LBListenerCertificate]:
+    def search(
+        self, queryset: QuerySet[LBListenerCertificate], name: str, value: str
+    ) -> QuerySet[LBListenerCertificate]:
         return queryset.filter(
             Q(ssl_certificate__icontains=value) | Q(description__icontains=value) | Q(listener__name__icontains=value)
         )
@@ -146,7 +148,9 @@ class LBFrontendTuningFilterSet(NetBoxModelFilterSet):
         model = LBFrontendTuning
         fields = ["id", "client_auth_verify"]
 
-    def filter_exempt_host(self, queryset: QuerySet[LBFrontendTuning], name: str, value: str) -> QuerySet[LBFrontendTuning]:
+    def filter_exempt_host(
+        self, queryset: QuerySet[LBFrontendTuning], name: str, value: str
+    ) -> QuerySet[LBFrontendTuning]:
         return queryset.filter(client_cert_exempt_hosts__contains=[value.lower()]) if value else queryset
 
     def search(self, queryset: QuerySet[LBFrontendTuning], name: str, value: str) -> QuerySet[LBFrontendTuning]:
