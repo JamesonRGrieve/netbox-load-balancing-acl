@@ -22,9 +22,7 @@ from ..models import (
 
 
 class LBAclSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(
-        view_name="plugins-api:netbox_load_balancing_acl-api:lbacl-detail"
-    )
+    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_load_balancing_acl-api:lbacl-detail")
     listener = ListenerSerializer(nested=True)
 
     class Meta:
@@ -113,9 +111,7 @@ class LBListenerCertificateSerializer(NetBoxModelSerializer):
 
 
 class LBMemberHASerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(
-        view_name="plugins-api:netbox_load_balancing_acl-api:lbmemberha-detail"
-    )
+    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_load_balancing_acl-api:lbmemberha-detail")
     # The nested assignment carries both sides of the server line (member + assigned_object),
     # so no separate member/pool fields are needed to join this row to a backend.
     assignment = MemberAssignmentSerializer(nested=True)

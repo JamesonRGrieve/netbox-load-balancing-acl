@@ -24,7 +24,9 @@ class LBRoutingRuleForm(NetBoxModelForm):
         FieldSet("header_name", "header_value", name="Header (set-header)"),
         FieldSet("redirect_rule", name="Redirect"),
         FieldSet("set_path", "path_scope", "exclude_paths", name="Rewrite (set-path)"),
-        FieldSet("match_path", "return_status", "return_content_type", "return_body", name="Answer (http-request return)"),
+        FieldSet(
+            "match_path", "return_status", "return_content_type", "return_body", name="Answer (http-request return)"
+        ),
     )
 
     class Meta:
@@ -55,12 +57,8 @@ class LBRoutingRuleForm(NetBoxModelForm):
 
 class LBRoutingRuleFilterForm(NetBoxModelFilterSetForm):
     model = LBRoutingRule
-    listener_id = DynamicModelMultipleChoiceField(
-        queryset=Listener.objects.all(), required=False, label="Listener"
-    )
-    target_pool_id = DynamicModelMultipleChoiceField(
-        queryset=Pool.objects.all(), required=False, label="Target pool"
-    )
+    listener_id = DynamicModelMultipleChoiceField(queryset=Listener.objects.all(), required=False, label="Listener")
+    target_pool_id = DynamicModelMultipleChoiceField(queryset=Pool.objects.all(), required=False, label="Target pool")
     action_type = forms.MultipleChoiceField(choices=LBRoutingActionTypeChoices, required=False)
     match_type = forms.MultipleChoiceField(choices=LBRoutingMatchTypeChoices, required=False)
     negate = forms.NullBooleanField(required=False)
@@ -82,9 +80,7 @@ class LBAclForm(NetBoxModelForm):
 
 class LBAclFilterForm(NetBoxModelFilterSetForm):
     model = LBAcl
-    listener_id = DynamicModelMultipleChoiceField(
-        queryset=Listener.objects.all(), required=False, label="Listener"
-    )
+    listener_id = DynamicModelMultipleChoiceField(queryset=Listener.objects.all(), required=False, label="Listener")
     match_type = forms.MultipleChoiceField(choices=LBRoutingMatchTypeChoices, required=False)
     negate = forms.NullBooleanField(required=False)
     tag = TagFilterField(LBAcl)
@@ -105,9 +101,7 @@ class LBListenerCertificateForm(NetBoxModelForm):
 
 class LBListenerCertificateFilterForm(NetBoxModelFilterSetForm):
     model = LBListenerCertificate
-    listener_id = DynamicModelMultipleChoiceField(
-        queryset=Listener.objects.all(), required=False, label="Listener"
-    )
+    listener_id = DynamicModelMultipleChoiceField(queryset=Listener.objects.all(), required=False, label="Listener")
     tag = TagFilterField(LBListenerCertificate)
 
 
@@ -129,17 +123,19 @@ class LBMemberHAForm(NetBoxModelForm):
     class Meta:
         model = LBMemberHA
         fields = [
-            "assignment", "backup", "ssl_client_cert", "ssl_verify", "member_port", "description", "tags",
+            "assignment",
+            "backup",
+            "ssl_client_cert",
+            "ssl_verify",
+            "member_port",
+            "description",
+            "tags",
         ]
 
 
 class LBMemberHAFilterForm(NetBoxModelFilterSetForm):
     model = LBMemberHA
-    pool_id = DynamicModelMultipleChoiceField(
-        queryset=Pool.objects.all(), required=False, label="Pool"
-    )
-    member_id = DynamicModelMultipleChoiceField(
-        queryset=Member.objects.all(), required=False, label="Member"
-    )
+    pool_id = DynamicModelMultipleChoiceField(queryset=Pool.objects.all(), required=False, label="Pool")
+    member_id = DynamicModelMultipleChoiceField(queryset=Member.objects.all(), required=False, label="Member")
     backup = forms.NullBooleanField(required=False)
     tag = TagFilterField(LBMemberHA)

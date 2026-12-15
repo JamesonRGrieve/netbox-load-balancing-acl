@@ -77,9 +77,7 @@ class LBAclTable(NetBoxTable):
 class LBListenerCertificateTable(NetBoxTable):
     listener = tables.Column(linkify=True)
     ssl_certificate = tables.Column(linkify=True)
-    tags = columns.TagColumn(
-        url_name="plugins:netbox_load_balancing_acl:lblistenercertificate_list"
-    )
+    tags = columns.TagColumn(url_name="plugins:netbox_load_balancing_acl:lblistenercertificate_list")
 
     class Meta(NetBoxTable.Meta):
         model = LBListenerCertificate

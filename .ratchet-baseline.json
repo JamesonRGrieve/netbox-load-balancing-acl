@@ -1,0 +1,15 @@
+{
+    "python_type_errors": 517,
+    "python_test_type_errors": 703,
+    "python_type_completeness": 9.245,
+    "python_dead_code": 4,
+    "ruff_findings": 63,
+    "suppressions": 0,
+    "todo_unlinked": 0,
+    "dry_todo": 0,
+    "model_test_gaps": 2,
+    "css_important": 0,
+    "css_raw_colours": 0,
+    "test_count": 160,
+    "coverage_percent": 94.87
+}

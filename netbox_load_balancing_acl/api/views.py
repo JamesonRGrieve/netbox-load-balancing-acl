@@ -40,9 +40,7 @@ class LBListenerCertificateViewSet(NetBoxModelViewSet):
 
 
 class LBMemberHAViewSet(NetBoxModelViewSet):
-    queryset = LBMemberHA.objects.prefetch_related(
-        "assignment__member", "assignment__assigned_object_type", "tags"
-    )
+    queryset = LBMemberHA.objects.prefetch_related("assignment__member", "assignment__assigned_object_type", "tags")
     serializer_class = LBMemberHASerializer
     filterset_class = filtersets.LBMemberHAFilterSet
 

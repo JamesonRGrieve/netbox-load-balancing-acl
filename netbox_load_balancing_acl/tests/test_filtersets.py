@@ -70,20 +70,14 @@ class LBRoutingRuleFilterSetTest(TestCase):
         )
 
     def test_listener_id(self):
-        self.assertEqual(
-            LBRoutingRuleFilterSet({"listener_id": [self.l1.pk]}, self.queryset).qs.count(), 2
-        )
+        self.assertEqual(LBRoutingRuleFilterSet({"listener_id": [self.l1.pk]}, self.queryset).qs.count(), 2)
 
     def test_target_pool_id(self):
-        self.assertEqual(
-            LBRoutingRuleFilterSet({"target_pool_id": [self.p1.pk]}, self.queryset).qs.count(), 2
-        )
+        self.assertEqual(LBRoutingRuleFilterSet({"target_pool_id": [self.p1.pk]}, self.queryset).qs.count(), 2)
 
     def test_match_type(self):
         self.assertEqual(
-            LBRoutingRuleFilterSet(
-                {"match_type": [LBRoutingMatchTypeChoices.SNI]}, self.queryset
-            ).qs.count(),
+            LBRoutingRuleFilterSet({"match_type": [LBRoutingMatchTypeChoices.SNI]}, self.queryset).qs.count(),
             1,
         )
 
@@ -93,13 +87,20 @@ class LBRoutingRuleFilterSetTest(TestCase):
 
     def test_path_scope(self):
         LBRoutingRule.objects.create(
-            listener=self.l2, action_type="http-request_set-path", match_type=LBRoutingMatchTypeChoices.HOST,
-            pattern="git.org.example", set_path="/Org%[path]", path_scope=LBRoutingPathScopeChoices.ALL,
-            exclude_paths=["/Org"], order=30,
+            listener=self.l2,
+            action_type="http-request_set-path",
+            match_type=LBRoutingMatchTypeChoices.HOST,
+            pattern="git.org.example",
+            set_path="/Org%[path]",
+            path_scope=LBRoutingPathScopeChoices.ALL,
+            exclude_paths=["/Org"],
+            order=30,
         )
         qs = LBRoutingRuleFilterSet({"path_scope": [LBRoutingPathScopeChoices.ALL]}, self.queryset).qs
         self.assertEqual(list(qs.values_list("pattern", flat=True)), ["git.org.example"])
-        self.assertEqual(LBRoutingRuleFilterSet({"path_scope": [LBRoutingPathScopeChoices.ROOT]}, self.queryset).qs.count(), 3)
+        self.assertEqual(
+            LBRoutingRuleFilterSet({"path_scope": [LBRoutingPathScopeChoices.ROOT]}, self.queryset).qs.count(), 3
+        )
 
 
 class LBMemberHAFilterSetTest(TestCase):
@@ -114,24 +115,16 @@ class LBMemberHAFilterSetTest(TestCase):
         parker_mirror = _assignment(cls.parker, "parker-mirror", "198.18.0.19/24")
 
         LBMemberHA.objects.create(assignment=tolley_primary, backup=False)
-        LBMemberHA.objects.create(
-            assignment=cls.tolley_mirror, backup=True, description="house mirror"
-        )
+        LBMemberHA.objects.create(assignment=cls.tolley_mirror, backup=True, description="house mirror")
         LBMemberHA.objects.create(assignment=parker_mirror, backup=True)
 
     def test_pool_id(self):
-        self.assertEqual(
-            LBMemberHAFilterSet({"pool_id": [self.tolley.pk]}, self.queryset).qs.count(), 2
-        )
-        self.assertEqual(
-            LBMemberHAFilterSet({"pool_id": [self.parker.pk]}, self.queryset).qs.count(), 1
-        )
+        self.assertEqual(LBMemberHAFilterSet({"pool_id": [self.tolley.pk]}, self.queryset).qs.count(), 2)
+        self.assertEqual(LBMemberHAFilterSet({"pool_id": [self.parker.pk]}, self.queryset).qs.count(), 1)
 
     def test_member_id(self):
         self.assertEqual(
-            LBMemberHAFilterSet(
-                {"member_id": [self.tolley_mirror.member.pk]}, self.queryset
-            ).qs.count(),
+            LBMemberHAFilterSet({"member_id": [self.tolley_mirror.member.pk]}, self.queryset).qs.count(),
             1,
         )
 

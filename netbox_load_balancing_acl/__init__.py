@@ -18,9 +18,7 @@ __version__ = "0.0.8"
 class NetBoxLoadBalancingACLConfig(PluginConfig):
     name = "netbox_load_balancing_acl"
     verbose_name = "NetBox Load Balancing ACL"
-    description = (
-        "Host/SNI/path → backend-pool routing rules (HAProxy ACLs) for netbox_load_balancing"
-    )
+    description = "Host/SNI/path → backend-pool routing rules (HAProxy ACLs) for netbox_load_balancing"
     version = __version__
     author = "Jameson"
     base_url = "lb-acl"

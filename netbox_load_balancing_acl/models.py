@@ -41,9 +41,7 @@ class LBRoutingRule(NetBoxModel):
         related_name="routing_rules",
         help_text="The listener (frontend) this action lives on.",
     )
-    order = models.PositiveIntegerField(
-        default=100, help_text="Evaluation order; lower is matched first."
-    )
+    order = models.PositiveIntegerField(default=100, help_text="Evaluation order; lower is matched first.")
     action_type = models.CharField(
         max_length=32,
         choices=LBRoutingActionTypeChoices,
@@ -58,17 +56,13 @@ class LBRoutingRule(NetBoxModel):
         help_text="The HAProxy ACL name (use_backend). Stored verbatim — pfSense names "
         "are historical (e.g. acl_mail, proxmox_acl) and must round-trip exactly.",
     )
-    match_type = models.CharField(
-        max_length=16, choices=LBRoutingMatchTypeChoices, blank=True
-    )
+    match_type = models.CharField(max_length=16, choices=LBRoutingMatchTypeChoices, blank=True)
     pattern = models.CharField(
         max_length=255,
         blank=True,
         help_text="Match value, e.g. mail. (host_starts_with) or erp.zephyrex.ca (host).",
     )
-    case_sensitive = models.BooleanField(
-        default=False, help_text="ACL case sensitivity (HAProxy casesensitive)."
-    )
+    case_sensitive = models.BooleanField(default=False, help_text="ACL case sensitivity (HAProxy casesensitive).")
     negate = models.BooleanField(
         default=False,
         help_text="Invert the match (matches when the pattern does NOT apply).",
@@ -83,12 +77,8 @@ class LBRoutingRule(NetBoxModel):
     )
 
     # ── set-header (request/response): header name + value ──
-    header_name = models.CharField(
-        max_length=128, blank=True, help_text="Header name for a set-header action."
-    )
-    header_value = models.CharField(
-        max_length=255, blank=True, help_text="Header value (HAProxy fmt) for set-header."
-    )
+    header_name = models.CharField(max_length=128, blank=True, help_text="Header name for a set-header action.")
+    header_value = models.CharField(max_length=255, blank=True, help_text="Header value (HAProxy fmt) for set-header.")
 
     # ── redirect: the HAProxy redirect rule ──
     redirect_rule = models.CharField(
@@ -133,19 +123,15 @@ class LBRoutingRule(NetBoxModel):
     match_path = models.CharField(
         max_length=128,
         blank=True,
-        help_text='Path prefix a return or use_backend action also requires (HAProxy path_beg, ANDed with the '
+        help_text="Path prefix a return or use_backend action also requires (HAProxy path_beg, ANDed with the "
         'match), e.g. "/robots.txt" so a dev host answers only that path at the edge, or "/linphone/" so one '
-        'host routes each path to its own pool.',
+        "host routes each path to its own pool.",
     )
 
     class Meta:
         ordering = ["listener", "order"]
         verbose_name = "LB Routing Rule"
-        constraints = [
-            models.UniqueConstraint(
-                fields=["listener", "order"], name="lb_acl_routing_rule_listener_order"
-            )
-        ]
+        constraints = [models.UniqueConstraint(fields=["listener", "order"], name="lb_acl_routing_rule_listener_order")]
 
     def __str__(self):
         if self.action_type == LBRoutingActionTypeChoices.USE_BACKEND:
@@ -170,7 +156,8 @@ class LBRoutingRule(NetBoxModel):
         ):
             raise ValidationError({"path_scope": "Only a set-path action scopes or excludes paths."})
         if self.match_path and self.action_type not in (
-            LBRoutingActionTypeChoices.RETURN_REQUEST, LBRoutingActionTypeChoices.USE_BACKEND
+            LBRoutingActionTypeChoices.RETURN_REQUEST,
+            LBRoutingActionTypeChoices.USE_BACKEND,
         ):
             raise ValidationError({"match_path": "Only a return or use_backend action matches a path."})
         if self.match_path and not self.match_path.startswith("/"):
@@ -191,7 +178,9 @@ class LBRoutingRule(NetBoxModel):
             if not self.set_path:
                 raise ValidationError({"set_path": "Required for a set-path action."})
             if not self.match_type:
-                raise ValidationError({"match_type": "Required for a set-path action (scope the rewrite to a host/path)."})
+                raise ValidationError(
+                    {"match_type": "Required for a set-path action (scope the rewrite to a host/path)."}
+                )
             self._clean_path_scope()
         elif self.action_type == LBRoutingActionTypeChoices.RETURN_REQUEST:
             if not self.match_type:
@@ -206,12 +195,16 @@ class LBRoutingRule(NetBoxModel):
 
     def _clean_path_scope(self):
         if self.path_scope == LBRoutingPathScopeChoices.ALL and "%[path]" not in self.set_path:
-            raise ValidationError({"set_path": "An all-paths rewrite must carry %[path], or every URL collapses to one page."})
+            raise ValidationError(
+                {"set_path": "An all-paths rewrite must carry %[path], or every URL collapses to one page."}
+            )
         if self.exclude_paths and self.path_scope != LBRoutingPathScopeChoices.ALL:
             raise ValidationError({"exclude_paths": "Only a path_scope=all rewrite excludes paths."})
         # HAProxy path_beg values are space-separated: whitespace inside an entry would split it silently.
         if any(not p.startswith("/") or any(c.isspace() for c in p) for p in self.exclude_paths):
-            raise ValidationError({"exclude_paths": "Each entry is a path prefix starting with / and holding no whitespace."})
+            raise ValidationError(
+                {"exclude_paths": "Each entry is a path prefix starting with / and holding no whitespace."}
+            )
         if len(set(self.exclude_paths)) != len(self.exclude_paths):
             raise ValidationError({"exclude_paths": "Entries must be unique."})
 
@@ -252,19 +245,13 @@ class LBAcl(NetBoxModel):
     match_type = models.CharField(max_length=16, choices=LBRoutingMatchTypeChoices)
     pattern = models.CharField(max_length=255, help_text="Match value (host/SNI/path).")
     case_sensitive = models.BooleanField(default=False)
-    negate = models.BooleanField(
-        default=False, help_text="Invert the match (HAProxy `not`)."
-    )
+    negate = models.BooleanField(default=False, help_text="Invert the match (HAProxy `not`).")
 
     class Meta:
         ordering = ["listener", "order"]
         verbose_name = "LB ACL"
         verbose_name_plural = "LB ACLs"
-        constraints = [
-            models.UniqueConstraint(
-                fields=["listener", "order"], name="lb_acl_listener_order"
-            )
-        ]
+        constraints = [models.UniqueConstraint(fields=["listener", "order"], name="lb_acl_listener_order")]
 
     def __str__(self):
         return f"{self.listener}[{self.order}]: {self.name} {self.match_type} {self.pattern}"
@@ -313,19 +300,13 @@ class LBListenerCertificate(NetBoxModel):
         ordering = ["listener", "order"]
         verbose_name = "LB Listener Certificate"
         verbose_name_plural = "LB Listener Certificates"
-        constraints = [
-            models.UniqueConstraint(
-                fields=["listener", "order"], name="lb_listener_cert_listener_order"
-            )
-        ]
+        constraints = [models.UniqueConstraint(fields=["listener", "order"], name="lb_listener_cert_listener_order")]
 
     def __str__(self):
         return f"{self.listener}[{self.order}]: {self.ssl_certificate}"
 
     def get_absolute_url(self):
-        return reverse(
-            "plugins:netbox_load_balancing_acl:lblistenercertificate", args=[self.pk]
-        )
+        return reverse("plugins:netbox_load_balancing_acl:lblistenercertificate", args=[self.pk])
 
 
 class LBMemberHA(NetBoxModel):
@@ -402,13 +383,8 @@ class LBMemberHA(NetBoxModel):
         # Compare the content type rather than importing Pool: the limit_choices_to upstream is
         # itself expressed on (app_label, model), and a model-module import of a sibling plugin
         # runs before the app registry is populated.
-        if (
-            self.assignment_id
-            and self.assignment.assigned_object_type.model != "pool"
-        ):
-            raise ValidationError(
-                {"assignment": "The assignment must be to a Pool (a backend), not a health monitor."}
-            )
+        if self.assignment_id and self.assignment.assigned_object_type.model != "pool":
+            raise ValidationError({"assignment": "The assignment must be to a Pool (a backend), not a health monitor."})
 
     def get_absolute_url(self):
         return reverse("plugins:netbox_load_balancing_acl:lbmemberha", args=[self.pk])
@@ -453,15 +429,13 @@ class LBHealthCheckTuning(NetBoxModel):
     down_interval = models.PositiveIntegerField(
         null=True,
         blank=True,
-        help_text="Check interval (ms) while server is DOWN (HAProxy `downinter`). "
-        "Null = use the normal interval.",
+        help_text="Check interval (ms) while server is DOWN (HAProxy `downinter`). Null = use the normal interval.",
     )
     http_method = models.CharField(
         max_length=16,
         blank=True,
         default="",
-        help_text="HTTP method for health checks (GET, HEAD, OPTIONS). "
-        "Empty = platform default.",
+        help_text="HTTP method for health checks (GET, HEAD, OPTIONS). Empty = platform default.",
     )
 
     class Meta:
@@ -473,9 +447,7 @@ class LBHealthCheckTuning(NetBoxModel):
         return f"{self.monitor}: fall={self.fall} rise={self.rise}"
 
     def get_absolute_url(self):
-        return reverse(
-            "plugins:netbox_load_balancing_acl:lbhealthchecktuning", args=[self.pk]
-        )
+        return reverse("plugins:netbox_load_balancing_acl:lbhealthchecktuning", args=[self.pk])
 
 
 class LBBackendTuning(NetBoxModel):
@@ -522,8 +494,7 @@ class LBBackendTuning(NetBoxModel):
         max_length=16,
         blank=True,
         default="",
-        help_text="HTTP method for backend health checks (GET, HEAD, OPTIONS). "
-        "Empty = platform default.",
+        help_text="HTTP method for backend health checks (GET, HEAD, OPTIONS). Empty = platform default.",
     )
     custom_options = models.TextField(
         blank=True,
@@ -552,9 +523,7 @@ class LBBackendTuning(NetBoxModel):
         return f"{self.pool}: retries={self.retries}"
 
     def get_absolute_url(self):
-        return reverse(
-            "plugins:netbox_load_balancing_acl:lbbackendtuning", args=[self.pk]
-        )
+        return reverse("plugins:netbox_load_balancing_acl:lbbackendtuning", args=[self.pk])
 
 
 class LBFrontendTuning(NetBoxModel):
@@ -574,8 +543,7 @@ class LBFrontendTuning(NetBoxModel):
     custom_options = models.TextField(
         blank=True,
         default="",
-        help_text="Raw HAProxy config lines injected into the frontend (pass-thru). "
-        "One line per option.",
+        help_text="Raw HAProxy config lines injected into the frontend (pass-thru). One line per option.",
     )
     client_auth_cas = models.ManyToManyField(
         "netbox_pki.PkiCertificateAuthority",
@@ -608,6 +576,4 @@ class LBFrontendTuning(NetBoxModel):
         return f"{self.listener}: custom_options={'yes' if self.custom_options else 'no'}"
 
     def get_absolute_url(self):
-        return reverse(
-            "plugins:netbox_load_balancing_acl:lbfrontendtuning", args=[self.pk]
-        )
+        return reverse("plugins:netbox_load_balancing_acl:lbfrontendtuning", args=[self.pk])

@@ -197,8 +197,11 @@ class LBRoutingRuleModelTest(TestCase):
 
     def test_clean_return_requires_match_type_and_body(self):
         r = LBRoutingRule(
-            listener=self.listener, action_type=LBRoutingActionTypeChoices.RETURN_REQUEST, order=15,
-            return_content_type="text/plain", return_body="version: STSv1\n",
+            listener=self.listener,
+            action_type=LBRoutingActionTypeChoices.RETURN_REQUEST,
+            order=15,
+            return_content_type="text/plain",
+            return_body="version: STSv1\n",
         )
         with self.assertRaises(ValidationError):
             r.clean()  # no match_type
@@ -217,9 +220,14 @@ class LBRoutingRuleModelTest(TestCase):
 
     def _return_rule(self, **kw):
         return LBRoutingRule(
-            listener=self.listener, action_type=LBRoutingActionTypeChoices.RETURN_REQUEST, order=17,
-            match_type="host", pattern="dev.example.com", return_content_type="text/plain",
-            return_body="User-agent: *\nDisallow: /\n", **kw,
+            listener=self.listener,
+            action_type=LBRoutingActionTypeChoices.RETURN_REQUEST,
+            order=17,
+            match_type="host",
+            pattern="dev.example.com",
+            return_content_type="text/plain",
+            return_body="User-agent: *\nDisallow: /\n",
+            **kw,
         )
 
     def test_return_match_path_round_trips(self):
@@ -245,8 +253,13 @@ class LBRoutingRuleModelTest(TestCase):
 
     def test_use_backend_match_path_round_trips(self):
         r = LBRoutingRule(
-            listener=self.listener, action_type=LBRoutingActionTypeChoices.USE_BACKEND, order=18,
-            match_type="host", pattern="prov.example.com", target_pool=self.pool, match_path="/linphone/",
+            listener=self.listener,
+            action_type=LBRoutingActionTypeChoices.USE_BACKEND,
+            order=18,
+            match_type="host",
+            pattern="prov.example.com",
+            target_pool=self.pool,
+            match_path="/linphone/",
         )
         r.clean()
         r.save()
@@ -257,14 +270,23 @@ class LBRoutingRuleModelTest(TestCase):
     def test_clean_use_backend_match_path_must_be_absolute(self):
         with self.assertRaises(ValidationError):
             LBRoutingRule(
-                listener=self.listener, action_type=LBRoutingActionTypeChoices.USE_BACKEND, order=19,
-                match_type="host", pattern="prov.example.com", target_pool=self.pool, match_path="linphone/",
+                listener=self.listener,
+                action_type=LBRoutingActionTypeChoices.USE_BACKEND,
+                order=19,
+                match_type="host",
+                pattern="prov.example.com",
+                target_pool=self.pool,
+                match_path="linphone/",
             ).clean()
 
     def _set_path_rule(self, **kw):
         return LBRoutingRule(
-            listener=self.listener, action_type=LBRoutingActionTypeChoices.SET_PATH_REQUEST, order=16,
-            match_type="host", pattern="git.example.com", **kw,
+            listener=self.listener,
+            action_type=LBRoutingActionTypeChoices.SET_PATH_REQUEST,
+            order=16,
+            match_type="host",
+            pattern="git.example.com",
+            **kw,
         )
 
     def test_set_path_defaults_to_root_scope(self):
@@ -277,7 +299,8 @@ class LBRoutingRuleModelTest(TestCase):
 
     def test_set_path_all_scope_with_excludes(self):
         r = self._set_path_rule(
-            set_path="/Org%[path]", path_scope=LBRoutingPathScopeChoices.ALL,
+            set_path="/Org%[path]",
+            path_scope=LBRoutingPathScopeChoices.ALL,
             exclude_paths=["/Org", "/api", "/assets", "/user"],
         )
         r.clean()
@@ -349,8 +372,11 @@ class LBAclModelTest(TestCase):
 
     def test_create_and_str(self):
         a = LBAcl.objects.create(
-            listener=self.listener, order=0, name="acl_mail",
-            match_type=LBRoutingMatchTypeChoices.HOST_STARTS_WITH, pattern="mail.",
+            listener=self.listener,
+            order=0,
+            name="acl_mail",
+            match_type=LBRoutingMatchTypeChoices.HOST_STARTS_WITH,
+            pattern="mail.",
         )
         self.assertIn("acl_mail", str(a))
         self.assertIn("/plugins/lb-acl/acls/", a.get_absolute_url())
@@ -358,19 +384,35 @@ class LBAclModelTest(TestCase):
 
     def test_duplicate_names_allowed(self):
         # pfSense permits two ACLs with the same name (OR of conditions) — distinct order.
-        LBAcl.objects.create(listener=self.listener, order=0, name="acl_wp_bighearts",
-                             match_type=LBRoutingMatchTypeChoices.HOST_CONTAINS, pattern="x.com")
-        a2 = LBAcl.objects.create(listener=self.listener, order=1, name="acl_wp_bighearts",
-                                  match_type=LBRoutingMatchTypeChoices.HOST_MATCHES, pattern="x.com")
+        LBAcl.objects.create(
+            listener=self.listener,
+            order=0,
+            name="acl_wp_bighearts",
+            match_type=LBRoutingMatchTypeChoices.HOST_CONTAINS,
+            pattern="x.com",
+        )
+        a2 = LBAcl.objects.create(
+            listener=self.listener,
+            order=1,
+            name="acl_wp_bighearts",
+            match_type=LBRoutingMatchTypeChoices.HOST_MATCHES,
+            pattern="x.com",
+        )
         self.assertEqual(LBAcl.objects.filter(name="acl_wp_bighearts").count(), 2)
         self.assertEqual(a2.order, 1)
 
     def test_unique_listener_order(self):
-        LBAcl.objects.create(listener=self.listener, order=5, name="a",
-                             match_type=LBRoutingMatchTypeChoices.HOST_MATCHES, pattern="a")
+        LBAcl.objects.create(
+            listener=self.listener, order=5, name="a", match_type=LBRoutingMatchTypeChoices.HOST_MATCHES, pattern="a"
+        )
         with self.assertRaises(IntegrityError), transaction.atomic():
-            LBAcl.objects.create(listener=self.listener, order=5, name="b",
-                                 match_type=LBRoutingMatchTypeChoices.HOST_MATCHES, pattern="b")
+            LBAcl.objects.create(
+                listener=self.listener,
+                order=5,
+                name="b",
+                match_type=LBRoutingMatchTypeChoices.HOST_MATCHES,
+                pattern="b",
+            )
 
 
 class LBMemberHAModelTest(TestCase):

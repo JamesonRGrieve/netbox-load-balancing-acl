@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Every pool and listener carries a tuning row, so its NetBox-default edge timeouts reach the
 pipeline without anyone creating the row by hand."""
+
 from django.db.models.signals import post_save
 
 

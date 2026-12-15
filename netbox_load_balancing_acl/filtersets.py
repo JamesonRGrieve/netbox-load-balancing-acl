@@ -69,9 +69,7 @@ class LBListenerCertificateFilterSet(NetBoxModelFilterSet):
 
     def search(self, queryset, name, value):
         return queryset.filter(
-            Q(ssl_certificate__icontains=value)
-            | Q(description__icontains=value)
-            | Q(listener__name__icontains=value)
+            Q(ssl_certificate__icontains=value) | Q(description__icontains=value) | Q(listener__name__icontains=value)
         )
 
 
@@ -104,9 +102,7 @@ class LBMemberHAFilterSet(NetBoxModelFilterSet):
         )
 
     def search(self, queryset, name, value):
-        return queryset.filter(
-            Q(assignment__member__name__icontains=value) | Q(description__icontains=value)
-        )
+        return queryset.filter(Q(assignment__member__name__icontains=value) | Q(description__icontains=value))
 
 
 class LBHealthCheckTuningFilterSet(NetBoxModelFilterSet):

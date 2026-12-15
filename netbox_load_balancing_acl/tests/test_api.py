@@ -69,21 +69,44 @@ class LBRoutingRuleSetPathAPITest(_CRUD):
         LBRoutingRule.objects.bulk_create(
             [
                 LBRoutingRule(
-                    listener=lst, action_type="http-request_set-path", match_type="host",
-                    pattern=f"stub{i}.example", set_path=f"/stub-{i}-home",
+                    listener=lst,
+                    action_type="http-request_set-path",
+                    match_type="host",
+                    pattern=f"stub{i}.example",
+                    set_path=f"/stub-{i}-home",
                 )
                 for i, lst in enumerate(existing)
             ]
         )
         fresh = [_listener(f"spn{i}") for i in range(3)]
         cls.create_data = [
-            {"listener": fresh[0].pk, "action_type": "http-request_set-path", "match_type": "host",
-             "pattern": "a.example", "set_path": "/a-home", "order": 10},
-            {"listener": fresh[1].pk, "action_type": "http-request_set-path", "match_type": "host",
-             "pattern": "git.org.example", "set_path": "/Org%[path]", "path_scope": "all",
-             "exclude_paths": ["/Org", "/api", "/assets"], "order": 20},
-            {"listener": fresh[2].pk, "action_type": "http-request_set-path", "match_type": "host",
-             "pattern": "git.two.example", "set_path": "/Two%[path]", "path_scope": "all", "order": 30},
+            {
+                "listener": fresh[0].pk,
+                "action_type": "http-request_set-path",
+                "match_type": "host",
+                "pattern": "a.example",
+                "set_path": "/a-home",
+                "order": 10,
+            },
+            {
+                "listener": fresh[1].pk,
+                "action_type": "http-request_set-path",
+                "match_type": "host",
+                "pattern": "git.org.example",
+                "set_path": "/Org%[path]",
+                "path_scope": "all",
+                "exclude_paths": ["/Org", "/api", "/assets"],
+                "order": 20,
+            },
+            {
+                "listener": fresh[2].pk,
+                "action_type": "http-request_set-path",
+                "match_type": "host",
+                "pattern": "git.two.example",
+                "set_path": "/Two%[path]",
+                "path_scope": "all",
+                "order": 30,
+            },
         ]
 
     def test_pre_0015_root_row_reads_with_defaults(self):
@@ -92,8 +115,14 @@ class LBRoutingRuleSetPathAPITest(_CRUD):
         data = self.client.get(self._get_detail_url(stub), **self.header).json()
         self.assertEqual(
             {k: data[k] for k in ("action_type", "match_type", "pattern", "set_path", "path_scope", "exclude_paths")},
-            {"action_type": "http-request_set-path", "match_type": "host",
-             "pattern": "stub0.example", "set_path": "/stub-0-home", "path_scope": "root", "exclude_paths": []},
+            {
+                "action_type": "http-request_set-path",
+                "match_type": "host",
+                "pattern": "stub0.example",
+                "set_path": "/stub-0-home",
+                "path_scope": "root",
+                "exclude_paths": [],
+            },
         )
 
 
@@ -168,15 +197,36 @@ class LBAclAPITest(_CRUD):
     def setUpTestData(cls):
         existing = [_listener(f"acl-ex{i}") for i in range(3)]
         LBAcl.objects.bulk_create(
-            [LBAcl(listener=lst, order=0, name=f"acl_ex{i}", match_type="host_matches", pattern=f"ex{i}.com")
-             for i, lst in enumerate(existing)]
+            [
+                LBAcl(listener=lst, order=0, name=f"acl_ex{i}", match_type="host_matches", pattern=f"ex{i}.com")
+                for i, lst in enumerate(existing)
+            ]
         )
         fresh = [_listener(f"acl-new{i}") for i in range(3)]
         cls.create_data = [
-            {"listener": fresh[0].pk, "order": 0, "name": "acl_mail", "match_type": "host_starts_with", "pattern": "mail."},
+            {
+                "listener": fresh[0].pk,
+                "order": 0,
+                "name": "acl_mail",
+                "match_type": "host_starts_with",
+                "pattern": "mail.",
+            },
             # duplicate name on a different listener+order is fine
-            {"listener": fresh[1].pk, "order": 0, "name": "acl_mail", "match_type": "host_contains", "pattern": "mail2"},
-            {"listener": fresh[2].pk, "order": 1, "name": "acl_path", "match_type": "host_matches", "pattern": "x.com", "negate": True},
+            {
+                "listener": fresh[1].pk,
+                "order": 0,
+                "name": "acl_mail",
+                "match_type": "host_contains",
+                "pattern": "mail2",
+            },
+            {
+                "listener": fresh[2].pk,
+                "order": 1,
+                "name": "acl_path",
+                "match_type": "host_matches",
+                "pattern": "x.com",
+                "negate": True,
+            },
         ]
 
 
@@ -189,10 +239,7 @@ class LBMemberHAAPITest(_CRUD):
     def setUpTestData(cls):
         pool = Pool.objects.create(name="ha-api-pool")
         LBMemberHA.objects.bulk_create(
-            [
-                LBMemberHA(assignment=_assignment(pool, f"ex{i}", f"198.18.0.{i + 1}/24"))
-                for i in range(3)
-            ]
+            [LBMemberHA(assignment=_assignment(pool, f"ex{i}", f"198.18.0.{i + 1}/24")) for i in range(3)]
         )
         # A one-to-one per assignment, so every created object needs its own assignment.
         cls.create_data = [
