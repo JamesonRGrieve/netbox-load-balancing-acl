@@ -90,9 +90,7 @@ class LBMemberHAFilterSet(NetBoxModelFilterSet):
     )
     # The pool is the generic target of the assignment, so it needs an explicit traversal of
     # (assigned_object_type, assigned_object_id) rather than a plain FK filter.
-    pool_id = django_filters.ModelMultipleChoiceFilter(
-        queryset=all_of(Pool), method="filter_pool", label="Pool (ID)"
-    )
+    pool_id = django_filters.ModelMultipleChoiceFilter(queryset=all_of(Pool), method="filter_pool", label="Pool (ID)")
 
     class Meta:
         model = LBMemberHA
@@ -125,9 +123,7 @@ class LBHealthCheckTuningFilterSet(NetBoxModelFilterSet):
 
 
 class LBBackendTuningFilterSet(NetBoxModelFilterSet):
-    pool_id = django_filters.ModelMultipleChoiceFilter(
-        field_name="pool", queryset=all_of(Pool), label="Pool (ID)"
-    )
+    pool_id = django_filters.ModelMultipleChoiceFilter(field_name="pool", queryset=all_of(Pool), label="Pool (ID)")
 
     class Meta:
         model = LBBackendTuning
