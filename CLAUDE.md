@@ -91,6 +91,9 @@ mount `pools`, 1-per-backend — NOT `VirtualIPPool`, which is the frontend VIP 
     no whitespace, unique; other actions keep the defaults). Migration 0015.
   - `UniqueConstraint(listener, order)` — one rule per evaluation slot per listener.
 
+- **LBListenerCertificate.certificate** (N2, card 593): optional PROTECT FK to the netbox-pki `PkiCertificate` the
+  device refid in `ssl_certificate` holds (pki owns certificate intent; netbox_ssl retires). Filter `certificate_id`;
+  migration 0020.
 - **LBFrontendTuning** (1:1 `Listener`, auto-created by `signals.py`): `custom_options`, `client_auth_cas` (M2M `netbox_pki.PkiCertificateAuthority`), `timeout_client`, `client_cert_exempt_hosts`, `client_auth_verify` (`none`/`optional`/`required`, blank = the device's setting stays unmanaged; typed home of the retired listener custom field `ssl_client_auth_verify`, migration 0019). `client_cert_exempt_hosts` is the typed home of the listener custom field `aop_exempt_host`.
 
 `listener` CASCADEs (drop the frontend, its ACLs go); `target_pool` is PROTECT (a referenced pool
