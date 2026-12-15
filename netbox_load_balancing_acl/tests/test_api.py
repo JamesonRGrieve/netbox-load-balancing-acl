@@ -279,5 +279,6 @@ class LBFrontendTuningAPITest(_CRUD):
                 "client_auth_cas": [cas[1].pk],
                 "timeout_client": 120,
                 "client_cert_exempt_hosts": ["canary.example.com"],
+                "client_auth_verify": "optional",
             },
         ]

@@ -15,7 +15,12 @@ from netbox.models import NetBoxModel
 
 from django.contrib.postgres.fields import ArrayField
 
-from .choices import LBRoutingActionTypeChoices, LBRoutingMatchTypeChoices, LBRoutingPathScopeChoices
+from .choices import (
+    LBClientAuthVerifyChoices,
+    LBRoutingActionTypeChoices,
+    LBRoutingMatchTypeChoices,
+    LBRoutingPathScopeChoices,
+)
 
 # Cloudflare's proxy read timeout is fixed (100 s, non-Enterprise). Every edge request timeout
 # defaults to 1 s past it and may not be set at or below it, so Cloudflare is always the party
@@ -133,7 +138,7 @@ class LBRoutingRule(NetBoxModel):
         verbose_name = "LB Routing Rule"
         constraints = [models.UniqueConstraint(fields=["listener", "order"], name="lb_acl_routing_rule_listener_order")]
 
-    def __str__(self):
+    def __str__(self) -> str:
         if self.action_type == LBRoutingActionTypeChoices.USE_BACKEND:
             path = f" path {self.match_path}" if self.match_path else ""
             return f"{self.listener}: {self.match_type} {self.pattern}{path} → {self.target_pool}"
@@ -149,7 +154,7 @@ class LBRoutingRule(NetBoxModel):
             return f"{self.listener}: return {self.return_status} if {self.match_type} {self.pattern}{path}"
         return f"{self.listener}: {self.action_type} {self.header_name}={self.header_value}"
 
-    def clean(self):
+    def clean(self) -> None:
         super().clean()
         if self.action_type != LBRoutingActionTypeChoices.SET_PATH_REQUEST and (
             self.path_scope != LBRoutingPathScopeChoices.ROOT or self.exclude_paths
@@ -208,7 +213,7 @@ class LBRoutingRule(NetBoxModel):
         if len(set(self.exclude_paths)) != len(self.exclude_paths):
             raise ValidationError({"exclude_paths": "Entries must be unique."})
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_load_balancing_acl:lbroutingrule", args=[self.pk])
 
     def get_match_type_color(self):
@@ -253,10 +258,10 @@ class LBAcl(NetBoxModel):
         verbose_name_plural = "LB ACLs"
         constraints = [models.UniqueConstraint(fields=["listener", "order"], name="lb_acl_listener_order")]
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.listener}[{self.order}]: {self.name} {self.match_type} {self.pattern}"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_load_balancing_acl:lbacl", args=[self.pk])
 
     def get_match_type_color(self):
@@ -302,10 +307,10 @@ class LBListenerCertificate(NetBoxModel):
         verbose_name_plural = "LB Listener Certificates"
         constraints = [models.UniqueConstraint(fields=["listener", "order"], name="lb_listener_cert_listener_order")]
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.listener}[{self.order}]: {self.ssl_certificate}"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_load_balancing_acl:lblistenercertificate", args=[self.pk])
 
 
@@ -375,10 +380,10 @@ class LBMemberHA(NetBoxModel):
         verbose_name = "LB Member HA"
         verbose_name_plural = "LB Member HA"
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.assignment}: {'backup' if self.backup else 'active'}"
 
-    def clean(self):
+    def clean(self) -> None:
         super().clean()
         # Compare the content type rather than importing Pool: the limit_choices_to upstream is
         # itself expressed on (app_label, model), and a model-module import of a sibling plugin
@@ -386,7 +391,7 @@ class LBMemberHA(NetBoxModel):
         if self.assignment_id and self.assignment.assigned_object_type.model != "pool":
             raise ValidationError({"assignment": "The assignment must be to a Pool (a backend), not a health monitor."})
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_load_balancing_acl:lbmemberha", args=[self.pk])
 
     @property
@@ -443,10 +448,10 @@ class LBHealthCheckTuning(NetBoxModel):
         verbose_name = "LB Health Check Tuning"
         verbose_name_plural = "LB Health Check Tuning"
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.monitor}: fall={self.fall} rise={self.rise}"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_load_balancing_acl:lbhealthchecktuning", args=[self.pk])
 
 
@@ -519,10 +524,10 @@ class LBBackendTuning(NetBoxModel):
         verbose_name = "LB Backend Tuning"
         verbose_name_plural = "LB Backend Tuning"
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.pool}: retries={self.retries}"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_load_balancing_acl:lbbackendtuning", args=[self.pk])
 
 
@@ -551,7 +556,7 @@ class LBFrontendTuning(NetBoxModel):
         related_name="lb_frontend_tunings",
         help_text="CAs the frontend trusts for client-certificate (mTLS) auth, referenced on the "
         "device by each CA's trust_refid. Empty = the frontend's CA list stays live-managed. "
-        "The verification policy is the listener's ssl_client_auth_verify custom field.",
+        "The verification policy is client_auth_verify.",
     )
     timeout_client = models.PositiveIntegerField(
         default=EDGE_REQUEST_TIMEOUT_SECONDS,
@@ -566,14 +571,22 @@ class LBFrontendTuning(NetBoxModel):
         help_text="Hosts the frontend lets through without a client certificate where it enforces "
         "one at the HTTP layer (e.g. a health-check host a CDN monitor probes). Empty = no exemption.",
     )
+    client_auth_verify = models.CharField(
+        max_length=8,
+        choices=LBClientAuthVerifyChoices,
+        blank=True,
+        default="",
+        help_text="Client-certificate verification (mTLS, Cloudflare origin pull). Empty = the device's "
+        "setting stays unmanaged. Typed home of the retired ssl_client_auth_verify custom field.",
+    )
 
     class Meta:
         ordering = ["listener"]
         verbose_name = "LB Frontend Tuning"
         verbose_name_plural = "LB Frontend Tuning"
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.listener}: custom_options={'yes' if self.custom_options else 'no'}"
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_load_balancing_acl:lbfrontendtuning", args=[self.pk])

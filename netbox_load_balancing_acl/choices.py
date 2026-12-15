@@ -75,3 +75,19 @@ class LBRoutingPathScopeChoices(ChoiceSet):
         (ROOT, "Root path only", "blue"),
         (ALL, "Every path", "orange"),
     ]
+
+
+class LBClientAuthVerifyChoices(ChoiceSet):
+    """How a frontend verifies client certificates (HAProxy `verify`; OPNsense `ssl_clientAuthVerify`).
+
+    ``optional`` completes the handshake without a certificate, so a frontend that requires one at the HTTP layer
+    pairs it with ``client_cert_exempt_hosts`` and deny rules. Blank leaves the device's setting unmanaged."""
+
+    NONE = "none"
+    OPTIONAL = "optional"
+    REQUIRED = "required"
+    CHOICES = [
+        (NONE, "None", "gray"),
+        (OPTIONAL, "Optional", "orange"),
+        (REQUIRED, "Required", "green"),
+    ]

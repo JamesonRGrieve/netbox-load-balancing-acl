@@ -551,6 +551,30 @@ class LBFrontendTuningClientCertExemptHostsTest(TestCase):
                 tuning.full_clean()
 
 
+class LBFrontendTuningClientAuthVerifyTest(TestCase):
+    """The frontend's client-certificate verification, typed home of the ssl_client_auth_verify custom field."""
+
+    def test_defaults_blank_so_the_device_setting_stays_unmanaged(self) -> None:
+        tuning = make_listener("verify-blank").tuning
+        tuning.full_clean()
+        self.assertEqual(tuning.client_auth_verify, "")
+
+    def test_each_mode_saves(self) -> None:
+        tuning = make_listener("verify-modes").tuning
+        for mode in ("none", "optional", "required"):
+            with self.subTest(mode=mode):
+                tuning.client_auth_verify = mode
+                tuning.full_clean()
+                tuning.save()
+                self.assertEqual(LBFrontendTuning.objects.get(pk=tuning.pk).client_auth_verify, mode)
+
+    def test_unknown_mode_rejected(self) -> None:
+        tuning = make_listener("verify-bad").tuning
+        tuning.client_auth_verify = "sometimes"
+        with self.assertRaises(ValidationError):
+            tuning.full_clean()
+
+
 class EdgeRequestTimeoutTest(TestCase):
     """Edge timeouts are NetBox intent with a default 1 s past Cloudflare's fixed origin timeout:
     every pool/listener gets a tuning row automatically, and nothing may be set at or below

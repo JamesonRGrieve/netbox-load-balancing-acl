@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import django_filters
-from django.db.models import Q
+from django.db.models import Q, QuerySet
 from netbox.filtersets import NetBoxModelFilterSet
 from netbox_load_balancing.models import HealthMonitor, Listener, Member, MemberAssignment, Pool
 from netbox_pki.models import PkiCertificateAuthority
@@ -33,7 +33,7 @@ class LBRoutingRuleFilterSet(NetBoxModelFilterSet):
         model = LBRoutingRule
         fields = ["id", "order", "negate", "case_sensitive", "acl_name"]
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[LBRoutingRule], name: str, value: str) -> QuerySet[LBRoutingRule]:
         return queryset.filter(
             Q(pattern__icontains=value)
             | Q(listener__name__icontains=value)
@@ -52,7 +52,7 @@ class LBAclFilterSet(NetBoxModelFilterSet):
         model = LBAcl
         fields = ["id", "order", "name", "negate", "case_sensitive"]
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[LBAcl], name: str, value: str) -> QuerySet[LBAcl]:
         return queryset.filter(
             Q(name__icontains=value) | Q(pattern__icontains=value) | Q(listener__name__icontains=value)
         )
@@ -67,7 +67,7 @@ class LBListenerCertificateFilterSet(NetBoxModelFilterSet):
         model = LBListenerCertificate
         fields = ["id", "order", "ssl_certificate"]
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[LBListenerCertificate], name: str, value: str) -> QuerySet[LBListenerCertificate]:
         return queryset.filter(
             Q(ssl_certificate__icontains=value) | Q(description__icontains=value) | Q(listener__name__icontains=value)
         )
@@ -92,7 +92,7 @@ class LBMemberHAFilterSet(NetBoxModelFilterSet):
         model = LBMemberHA
         fields = ["id", "backup"]
 
-    def filter_pool(self, queryset, name, value):
+    def filter_pool(self, queryset: QuerySet[LBMemberHA], name: str, value: str) -> QuerySet[LBMemberHA]:
         if not value:
             return queryset
         return queryset.filter(
@@ -101,7 +101,7 @@ class LBMemberHAFilterSet(NetBoxModelFilterSet):
             assignment__assigned_object_id__in=[pool.pk for pool in value],
         )
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[LBMemberHA], name: str, value: str) -> QuerySet[LBMemberHA]:
         return queryset.filter(Q(assignment__member__name__icontains=value) | Q(description__icontains=value))
 
 
@@ -114,7 +114,7 @@ class LBHealthCheckTuningFilterSet(NetBoxModelFilterSet):
         model = LBHealthCheckTuning
         fields = ["id", "fall", "rise", "http_method"]
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[LBHealthCheckTuning], name: str, value: str) -> QuerySet[LBHealthCheckTuning]:
         return queryset.filter(Q(monitor__name__icontains=value))
 
 
@@ -127,7 +127,7 @@ class LBBackendTuningFilterSet(NetBoxModelFilterSet):
         model = LBBackendTuning
         fields = ["id", "retries", "redispatch", "log_health_checks"]
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[LBBackendTuning], name: str, value: str) -> QuerySet[LBBackendTuning]:
         return queryset.filter(Q(pool__name__icontains=value))
 
 
@@ -144,10 +144,10 @@ class LBFrontendTuningFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = LBFrontendTuning
-        fields = ["id"]
+        fields = ["id", "client_auth_verify"]
 
-    def filter_exempt_host(self, queryset, name, value):
+    def filter_exempt_host(self, queryset: QuerySet[LBFrontendTuning], name: str, value: str) -> QuerySet[LBFrontendTuning]:
         return queryset.filter(client_cert_exempt_hosts__contains=[value.lower()]) if value else queryset
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[LBFrontendTuning], name: str, value: str) -> QuerySet[LBFrontendTuning]:
         return queryset.filter(Q(listener__name__icontains=value))

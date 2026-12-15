@@ -216,6 +216,7 @@ class LBFrontendTuningSerializer(NetBoxModelSerializer):
             "client_auth_cas",
             "timeout_client",
             "client_cert_exempt_hosts",
+            "client_auth_verify",
             "tags",
             "custom_fields",
             "created",

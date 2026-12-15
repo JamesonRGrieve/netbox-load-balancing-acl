@@ -154,6 +154,12 @@ class LBFrontendTuningFilterSetTest(TestCase):
         qs = LBFrontendTuningFilterSet({"client_auth_ca_id": [self.failover.pk]}, self.queryset).qs
         self.assertEqual(list(qs), [self.receiver])
 
+    def test_client_auth_verify(self) -> None:
+        self.receiver.client_auth_verify = "optional"
+        self.receiver.save()
+        qs = LBFrontendTuningFilterSet({"client_auth_verify": "optional"}, self.queryset).qs
+        self.assertEqual(list(qs), [self.receiver])
+
     def test_client_cert_exempt_host(self):
         self.receiver.client_cert_exempt_hosts = ["canary.example.com"]
         self.receiver.save()
