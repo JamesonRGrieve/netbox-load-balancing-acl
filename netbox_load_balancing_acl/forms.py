@@ -2,6 +2,7 @@
 from django import forms
 from netbox.forms import NetBoxModelFilterSetForm, NetBoxModelForm
 from netbox_load_balancing.models import Listener, Member, MemberAssignment, Pool
+from netbox_pki.models import PkiCertificate
 from utilities.forms.fields import (
     DynamicModelChoiceField,
     DynamicModelMultipleChoiceField,
@@ -88,20 +89,24 @@ class LBAclFilterForm(NetBoxModelFilterSetForm):
 
 class LBListenerCertificateForm(NetBoxModelForm):
     listener = DynamicModelChoiceField(queryset=Listener.objects.all())
+    certificate = DynamicModelChoiceField(queryset=PkiCertificate.objects.all(), required=False)
 
     fieldsets = (
         FieldSet("listener", "order", name="Binding"),
-        FieldSet("ssl_certificate", "description", name="Certificate"),
+        FieldSet("ssl_certificate", "certificate", "description", name="Certificate"),
     )
 
     class Meta:
         model = LBListenerCertificate
-        fields = ["listener", "order", "ssl_certificate", "description", "tags"]
+        fields = ["listener", "order", "ssl_certificate", "certificate", "description", "tags"]
 
 
 class LBListenerCertificateFilterForm(NetBoxModelFilterSetForm):
     model = LBListenerCertificate
     listener_id = DynamicModelMultipleChoiceField(queryset=Listener.objects.all(), required=False, label="Listener")
+    certificate_id = DynamicModelMultipleChoiceField(
+        queryset=PkiCertificate.objects.all(), required=False, label="Certificate"
+    )
     tag = TagFilterField(LBListenerCertificate)
 
 

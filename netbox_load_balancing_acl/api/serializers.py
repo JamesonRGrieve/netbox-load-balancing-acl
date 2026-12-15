@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from netbox.api.fields import SerializedPKRelatedField
 from netbox.api.serializers import NetBoxModelSerializer
-from netbox_pki.api.serializers import PkiCertificateAuthoritySerializer
+from netbox_pki.api.serializers import PkiCertificateAuthoritySerializer, PkiCertificateSerializer
 from netbox_pki.models import PkiCertificateAuthority
 from netbox_load_balancing.api.serializers import (
     HealthMonitorSerializer,
@@ -91,6 +91,7 @@ class LBListenerCertificateSerializer(NetBoxModelSerializer):
         view_name="plugins-api:netbox_load_balancing_acl-api:lblistenercertificate-detail"
     )
     listener = ListenerSerializer(nested=True)
+    certificate = PkiCertificateSerializer(nested=True, required=False, allow_null=True)
 
     class Meta:
         model = LBListenerCertificate
@@ -101,6 +102,7 @@ class LBListenerCertificateSerializer(NetBoxModelSerializer):
             "listener",
             "order",
             "ssl_certificate",
+            "certificate",
             "description",
             "tags",
             "custom_fields",

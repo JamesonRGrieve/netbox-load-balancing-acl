@@ -36,11 +36,12 @@ from netbox_load_balancing_acl.models import (
     LBAcl,
     LBBackendTuning,
     LBFrontendTuning,
+    LBListenerCertificate,
     LBMemberHA,
     LBRoutingRule,
 )
 from netbox_pki.choices import CATypeChoices
-from netbox_pki.models import PkiCertificateAuthority
+from netbox_pki.models import PkiCertificate, PkiCertificateAuthority
 
 
 def make_listener(name="fe"):
@@ -628,3 +629,21 @@ class EdgeRequestTimeoutTest(TestCase):
         self.assertEqual(LBFrontendTuning.objects.get(listener=untuned_fe).timeout_client, EDGE_REQUEST_TIMEOUT_SECONDS)
         self.assertEqual(LBBackendTuning.objects.get(pk=kept.pk).timeout_server, 200)
         self.assertEqual(LBBackendTuning.objects.filter(pool=untuned_pool).count(), 1)
+
+
+class LBListenerCertificateCertificateTest(TestCase):
+    """N2: a listener certificate links the netbox-pki certificate its refid holds; pki keeps it from deletion."""
+
+    def test_link_round_trips_and_protects_the_certificate(self) -> None:
+        ca = PkiCertificateAuthority.objects.create(name="le-n2", ca_type=CATypeChoices.EXTERNAL)
+        cert = PkiCertificate.objects.create(common_name="n2.example.com", ca=ca, key_ref="prod/example/pki/n2/key")
+        binding = LBListenerCertificate.objects.create(
+            listener=make_listener("n2"), order=0, ssl_certificate="6aa9d1f6cda55", certificate=cert
+        )
+        self.assertEqual(list(cert.listener_bindings.all()), [binding])
+        with self.assertRaises(ProtectedError):
+            cert.delete()
+
+    def test_link_is_optional(self) -> None:
+        binding = LBListenerCertificate.objects.create(listener=make_listener("n2b"), order=0, ssl_certificate="x1")
+        self.assertIsNone(binding.certificate)

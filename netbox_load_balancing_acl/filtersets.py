@@ -3,7 +3,7 @@ import django_filters
 from django.db.models import Q, QuerySet
 from netbox.filtersets import NetBoxModelFilterSet
 from netbox_load_balancing.models import HealthMonitor, Listener, Member, MemberAssignment, Pool
-from netbox_pki.models import PkiCertificateAuthority
+from netbox_pki.models import PkiCertificate, PkiCertificateAuthority
 from .choices import LBRoutingActionTypeChoices, LBRoutingMatchTypeChoices, LBRoutingPathScopeChoices
 from .models import (
     LBAcl,
@@ -61,6 +61,9 @@ class LBAclFilterSet(NetBoxModelFilterSet):
 class LBListenerCertificateFilterSet(NetBoxModelFilterSet):
     listener_id = django_filters.ModelMultipleChoiceFilter(
         field_name="listener", queryset=Listener.objects.all(), label="Listener (ID)"
+    )
+    certificate_id = django_filters.ModelMultipleChoiceFilter(
+        field_name="certificate", queryset=PkiCertificate.objects.all(), label="Certificate (ID)"
     )
 
     class Meta:

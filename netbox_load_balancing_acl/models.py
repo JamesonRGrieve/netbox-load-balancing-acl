@@ -278,7 +278,8 @@ class LBListenerCertificate(NetBoxModel):
     leaving the frontend's cert set live-managed) is what lets an adopted frontend's SNI
     certs render at 0-diff AND lets a new Cloudflare/ACME cert be APPENDED to the frontend
     through the pipeline. ``ssl_certificate`` is the device cert-store refid: opaque and
-    device-assigned (ACME issuance yields the refid, which is recorded here to bind it)."""
+    device-assigned (ACME issuance yields the refid, which is recorded here to bind it).
+    ``certificate`` links the netbox-pki certificate the refid holds (N2, card 593)."""
 
     listener = models.ForeignKey(
         "netbox_load_balancing.Listener",
@@ -299,6 +300,14 @@ class LBListenerCertificate(NetBoxModel):
         max_length=200,
         blank=True,
         help_text="Human note — e.g. the FQDN this cert covers (not sent to the device).",
+    )
+    certificate = models.ForeignKey(
+        "netbox_pki.PkiCertificate",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="listener_bindings",
+        help_text="The netbox-pki certificate this refid holds (N2): pki owns certificate intent.",
     )
 
     class Meta:
