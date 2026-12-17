@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""UI view tests (list, add, detail, edit, delete) against real DB rows (no mocks)."""
+
+from __future__ import annotations
+
+from importlib import import_module
+from typing import Any
+
+from django.test import TestCase
+from django.urls import reverse
+from netbox_services.orm import manager
+
+from netbox_load_balancing_acl.models import LBAcl, LBListenerCertificate, LBMemberHA, LBRoutingRule
+from netbox_load_balancing_acl.tests.test_models import make_listener, make_member, make_pool
+
+
+class LoadBalancingACLViewsTest(TestCase):
+    user: Any
+    objects: dict[str, Any]
+
+    @classmethod
+    def setUpTestData(cls) -> None:
+        users_mod: Any = import_module("users.models")
+        lb_mod: Any = import_module("netbox_load_balancing.models")
+        ct_mod: Any = import_module("django.contrib.contenttypes.models")
+
+        cls.user = users_mod.User.objects.create_superuser("lbacl-viewer", "lb@example.com", "pass")
+        listener = make_listener("view-fe")
+        pool = make_pool("view-pool")
+        member = make_member("view-m1", "192.0.2.60/32")
+        pool_ct = ct_mod.ContentType.objects.get_for_model(pool)
+        assign = manager(lb_mod.MemberAssignment).create(
+            member=member, assigned_object_type=pool_ct, assigned_object_id=pool.pk
+        )
+
+        acl = manager(LBAcl).create(name="view-acl", expression="hdr(host)", value="app.example.com")
+        rule = manager(LBRoutingRule).create(listener=listener, order=0, target_pool=pool)
+        cert = manager(LBListenerCertificate).create(listener=listener, order=0, ssl_certificate="refid-view")
+        ha = manager(LBMemberHA).create(member_assignment=assign)
+
+        cls.objects = {
+            "lbacl": acl,
+            "lbroutingrule": rule,
+            "lblistenercertificate": cert,
+            "lbmemberha": ha,
+        }
+
+    def setUp(self) -> None:
+        self.client.force_login(self.user)
+
+    def test_all_crud_views_render(self) -> None:
+        for name, obj in self.objects.items():
+            for route, kwargs in (
+                (f"plugins:netbox_load_balancing_acl:{name}_list", {}),
+                (f"plugins:netbox_load_balancing_acl:{name}_add", {}),
+                (f"plugins:netbox_load_balancing_acl:{name}", {"pk": obj.pk}),
+                (f"plugins:netbox_load_balancing_acl:{name}_edit", {"pk": obj.pk}),
+                (f"plugins:netbox_load_balancing_acl:{name}_delete", {"pk": obj.pk}),
+            ):
+                with self.subTest(route=route):
+                    resp = self.client.get(reverse(route, kwargs=kwargs))
+                    self.assertEqual(resp.status_code, 200)

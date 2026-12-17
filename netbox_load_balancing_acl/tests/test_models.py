@@ -36,6 +36,7 @@ from netbox_load_balancing_acl.models import (
     LBAcl,
     LBBackendTuning,
     LBFrontendTuning,
+    LBHealthCheckTuning,
     LBListenerCertificate,
     LBMemberHA,
     LBRoutingRule,
@@ -650,3 +651,33 @@ class LBListenerCertificateCertificateTest(TestCase):
     def test_link_is_optional(self) -> None:
         binding = manager(LBListenerCertificate).create(listener=make_listener("n2b"), order=0, ssl_certificate="x1")
         self.assertIsNone(binding.certificate)
+
+
+class LBHealthCheckTuningModelTest(TestCase):
+    """Health-check timing satellite on netbox_load_balancing.HealthMonitor."""
+
+    def test_create_defaults_str_and_url(self) -> None:
+        monitor = manager(HealthMonitor).create(name="hc-defaults")
+        tuning = manager(LBHealthCheckTuning).create(monitor=monitor)
+        self.assertEqual(tuning.fall, 3)
+        self.assertEqual(tuning.rise, 2)
+        self.assertIsNone(tuning.fast_interval)
+        self.assertIsNone(tuning.down_interval)
+        self.assertEqual(tuning.http_method, "")
+        self.assertEqual(str(tuning), f"{monitor}: fall=3 rise=2")
+
+    def test_custom_timings_and_one_to_one_constraint(self) -> None:
+        monitor = manager(HealthMonitor).create(name="hc-custom")
+        tuning = manager(LBHealthCheckTuning).create(
+            monitor=monitor, fall=5, rise=3, fast_interval=1000, down_interval=5000, http_method="HEAD"
+        )
+        tuning.full_clean()
+        self.assertEqual(tuning.http_method, "HEAD")
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            manager(LBHealthCheckTuning).create(monitor=monitor)
+
+    def test_cascades_when_monitor_deleted(self) -> None:
+        monitor = manager(HealthMonitor).create(name="hc-cascade")
+        manager(LBHealthCheckTuning).create(monitor=monitor)
+        monitor.delete()
+        self.assertFalse(manager(LBHealthCheckTuning).exists())
