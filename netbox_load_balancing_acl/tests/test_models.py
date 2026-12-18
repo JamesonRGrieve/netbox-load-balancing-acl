@@ -8,6 +8,7 @@ off the assignment (the server line), so the tests assert the one-to-one, the CA
 assignment, and that clean() refuses a health-monitor assignment."""
 
 import importlib
+from typing import Any
 
 from django.apps import apps as django_apps
 from django.contrib.contenttypes.models import ContentType
@@ -673,7 +674,8 @@ class LBHealthCheckTuningModelTest(TestCase):
         )
         tuning.full_clean()
         self.assertEqual(tuning.http_method, "HEAD")
-        with self.assertRaises(IntegrityError), transaction.atomic():
+        tx: Any = transaction
+        with self.assertRaises(IntegrityError), tx.atomic():
             manager(LBHealthCheckTuning).create(monitor=monitor)
 
     def test_cascades_when_monitor_deleted(self) -> None:

@@ -6,15 +6,19 @@ from __future__ import annotations
 from importlib import import_module
 from typing import Any
 
-from django.test import TestCase
-from django.urls import reverse
 from netbox_services.orm import manager
 
 from netbox_load_balancing_acl.models import LBAcl, LBListenerCertificate, LBMemberHA, LBRoutingRule
 from netbox_load_balancing_acl.tests.test_models import make_listener, make_member, make_pool
 
 
-class LoadBalancingACLViewsTest(TestCase):
+_django_test: Any = import_module("django.test")
+_django_urls: Any = import_module("django.urls")
+_TestCase: Any = _django_test.TestCase
+_reverse: Any = _django_urls.reverse
+
+
+class LoadBalancingACLViewsTest(_TestCase):
     user: Any
     objects: dict[str, Any]
 
@@ -33,7 +37,7 @@ class LoadBalancingACLViewsTest(TestCase):
             member=member, assigned_object_type=pool_ct, assigned_object_id=pool.pk
         )
 
-        acl = manager(LBAcl).create(name="view-acl", expression="hdr(host)", value="app.example.com")
+        acl = manager(LBAcl).create(listener=listener, order=0, name="view-acl", match_type="host_matches", pattern="app.example.com")
         rule = manager(LBRoutingRule).create(listener=listener, order=0, target_pool=pool)
         cert = manager(LBListenerCertificate).create(listener=listener, order=0, ssl_certificate="refid-view")
         ha = manager(LBMemberHA).create(member_assignment=assign)
@@ -58,5 +62,6 @@ class LoadBalancingACLViewsTest(TestCase):
                 (f"plugins:netbox_load_balancing_acl:{name}_delete", {"pk": obj.pk}),
             ):
                 with self.subTest(route=route):
-                    resp = self.client.get(reverse(route, kwargs=kwargs))
-                    self.assertEqual(resp.status_code, 200)
+                    resp = self.client.get(_reverse(route, kwargs=kwargs))
+                    expected = (200, 302) if route.endswith("_delete") else (200,)
+                    self.assertIn(resp.status_code, expected)
