@@ -6,6 +6,7 @@ ships no GraphQL type yet. Each created rule needs a fresh listener so the (list
 uniqueness constraint never trips inside the create batch; pools are real Pool rows."""
 
 import unittest
+from typing import Any, ClassVar
 
 from django.contrib.contenttypes.models import ContentType
 from ipam.models import IPAddress
@@ -16,9 +17,10 @@ from netbox_load_balancing.models import (
     MemberAssignment,
     Pool,
 )
-from utilities.testing import APIViewTestCases
-from netbox_load_balancing_acl.models import LBAcl, LBFrontendTuning, LBMemberHA, LBRoutingRule
 from netbox_pki.models import PkiCertificateAuthority
+from utilities.testing import APIViewTestCases
+
+from netbox_load_balancing_acl.models import LBAcl, LBFrontendTuning, LBMemberHA, LBRoutingRule
 
 
 def _listener(name):
@@ -60,8 +62,8 @@ class LBRoutingRuleSetPathAPITest(_CRUD):
     keys at their defaults; an all-scope row round-trips both fields."""
 
     model = LBRoutingRule
-    brief_fields = ["action_type", "display", "id", "listener", "order", "url"]
-    bulk_update_data = {"set_path": "/moved"}
+    brief_fields: ClassVar[Any] = ["action_type", "display", "id", "listener", "order", "url"]
+    bulk_update_data: ClassVar[Any] = {"set_path": "/moved"}
 
     @classmethod
     def setUpTestData(cls):
@@ -128,8 +130,8 @@ class LBRoutingRuleSetPathAPITest(_CRUD):
 
 class LBRoutingRuleAPITest(_CRUD):
     model = LBRoutingRule
-    brief_fields = ["action_type", "display", "id", "listener", "order", "url"]
-    bulk_update_data = {"negate": True}
+    brief_fields: ClassVar[Any] = ["action_type", "display", "id", "listener", "order", "url"]
+    bulk_update_data: ClassVar[Any] = {"negate": True}
 
     @classmethod
     def setUpTestData(cls):
@@ -190,8 +192,8 @@ class LBRoutingRuleAPITest(_CRUD):
 
 class LBAclAPITest(_CRUD):
     model = LBAcl
-    brief_fields = ["display", "id", "listener", "name", "order", "url"]
-    bulk_update_data = {"negate": True}
+    brief_fields: ClassVar[Any] = ["display", "id", "listener", "name", "order", "url"]
+    bulk_update_data: ClassVar[Any] = {"negate": True}
 
     @classmethod
     def setUpTestData(cls):
@@ -232,8 +234,8 @@ class LBAclAPITest(_CRUD):
 
 class LBMemberHAAPITest(_CRUD):
     model = LBMemberHA
-    brief_fields = ["assignment", "backup", "display", "id", "url"]
-    bulk_update_data = {"backup": False}
+    brief_fields: ClassVar[Any] = ["assignment", "backup", "display", "id", "url"]
+    bulk_update_data: ClassVar[Any] = {"backup": False}
 
     @classmethod
     def setUpTestData(cls):
@@ -255,8 +257,8 @@ class LBMemberHAAPITest(_CRUD):
 
 class LBFrontendTuningAPITest(_CRUD):
     model = LBFrontendTuning
-    brief_fields = ["display", "id", "listener", "url"]
-    bulk_update_data = {"custom_options": "option redispatch"}
+    brief_fields: ClassVar[Any] = ["display", "id", "listener", "url"]
+    bulk_update_data: ClassVar[Any] = {"custom_options": "option redispatch"}
 
     @classmethod
     def setUpTestData(cls):

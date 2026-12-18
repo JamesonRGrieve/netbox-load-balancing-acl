@@ -26,6 +26,10 @@ from netbox_load_balancing.models import (
     MemberAssignment,
     Pool,
 )
+from netbox_pki.choices import CATypeChoices
+from netbox_pki.models import PkiCertificate, PkiCertificateAuthority
+from netbox_services.orm import manager
+
 from netbox_load_balancing_acl.choices import (
     LBRoutingActionTypeChoices,
     LBRoutingMatchTypeChoices,
@@ -42,9 +46,6 @@ from netbox_load_balancing_acl.models import (
     LBMemberHA,
     LBRoutingRule,
 )
-from netbox_pki.choices import CATypeChoices
-from netbox_pki.models import PkiCertificate, PkiCertificateAuthority
-from netbox_services.orm import manager
 
 
 def make_listener(name="fe"):

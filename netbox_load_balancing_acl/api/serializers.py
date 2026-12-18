@@ -1,15 +1,16 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from netbox.api.fields import SerializedPKRelatedField
 from netbox.api.serializers import NetBoxModelSerializer
-from netbox_pki.api.serializers import PkiCertificateAuthoritySerializer, PkiCertificateSerializer
-from netbox_pki.models import PkiCertificateAuthority
 from netbox_load_balancing.api.serializers import (
     HealthMonitorSerializer,
     ListenerSerializer,
     MemberAssignmentSerializer,
     PoolSerializer,
 )
+from netbox_pki.api.serializers import PkiCertificateAuthoritySerializer, PkiCertificateSerializer
+from netbox_pki.models import PkiCertificateAuthority
 from rest_framework import serializers
+
 from ..models import (
     LBAcl,
     LBBackendTuning,
@@ -27,7 +28,7 @@ class LBAclSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = LBAcl
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -42,8 +43,8 @@ class LBAclSerializer(NetBoxModelSerializer):
             "custom_fields",
             "created",
             "last_updated",
-        ]
-        brief_fields = ["id", "url", "display", "listener", "order", "name"]
+        )
+        brief_fields = ("id", "url", "display", "listener", "order", "name")
 
 
 class LBRoutingRuleSerializer(NetBoxModelSerializer):
@@ -55,7 +56,7 @@ class LBRoutingRuleSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = LBRoutingRule
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -82,8 +83,8 @@ class LBRoutingRuleSerializer(NetBoxModelSerializer):
             "custom_fields",
             "created",
             "last_updated",
-        ]
-        brief_fields = ["id", "url", "display", "listener", "order", "action_type"]
+        )
+        brief_fields = ("id", "url", "display", "listener", "order", "action_type")
 
 
 class LBListenerCertificateSerializer(NetBoxModelSerializer):
@@ -95,7 +96,7 @@ class LBListenerCertificateSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = LBListenerCertificate
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -108,8 +109,8 @@ class LBListenerCertificateSerializer(NetBoxModelSerializer):
             "custom_fields",
             "created",
             "last_updated",
-        ]
-        brief_fields = ["id", "url", "display", "listener", "order", "ssl_certificate"]
+        )
+        brief_fields = ("id", "url", "display", "listener", "order", "ssl_certificate")
 
 
 class LBMemberHASerializer(NetBoxModelSerializer):
@@ -120,7 +121,7 @@ class LBMemberHASerializer(NetBoxModelSerializer):
 
     class Meta:
         model = LBMemberHA
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -134,8 +135,8 @@ class LBMemberHASerializer(NetBoxModelSerializer):
             "custom_fields",
             "created",
             "last_updated",
-        ]
-        brief_fields = ["id", "url", "display", "assignment", "backup"]
+        )
+        brief_fields = ("id", "url", "display", "assignment", "backup")
 
 
 class LBHealthCheckTuningSerializer(NetBoxModelSerializer):
@@ -146,7 +147,7 @@ class LBHealthCheckTuningSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = LBHealthCheckTuning
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -160,8 +161,8 @@ class LBHealthCheckTuningSerializer(NetBoxModelSerializer):
             "custom_fields",
             "created",
             "last_updated",
-        ]
-        brief_fields = ["id", "url", "display", "monitor", "fall", "rise"]
+        )
+        brief_fields = ("id", "url", "display", "monitor", "fall", "rise")
 
 
 class LBBackendTuningSerializer(NetBoxModelSerializer):
@@ -172,7 +173,7 @@ class LBBackendTuningSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = LBBackendTuning
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -190,8 +191,8 @@ class LBBackendTuningSerializer(NetBoxModelSerializer):
             "custom_fields",
             "created",
             "last_updated",
-        ]
-        brief_fields = ["id", "url", "display", "pool", "retries"]
+        )
+        brief_fields = ("id", "url", "display", "pool", "retries")
 
 
 class LBFrontendTuningSerializer(NetBoxModelSerializer):
@@ -209,7 +210,7 @@ class LBFrontendTuningSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = LBFrontendTuning
-        fields = [
+        fields = (
             "id",
             "url",
             "display",
@@ -223,5 +224,5 @@ class LBFrontendTuningSerializer(NetBoxModelSerializer):
             "custom_fields",
             "created",
             "last_updated",
-        ]
-        brief_fields = ["id", "url", "display", "listener"]
+        )
+        brief_fields = ("id", "url", "display", "listener")

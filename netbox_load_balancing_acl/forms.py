@@ -10,6 +10,7 @@ from utilities.forms.fields import (
     TagFilterField,
 )
 from utilities.forms.rendering import FieldSet
+
 from .choices import LBRoutingActionTypeChoices, LBRoutingMatchTypeChoices
 from .models import LBAcl, LBListenerCertificate, LBMemberHA, LBRoutingRule
 
@@ -33,7 +34,7 @@ class LBRoutingRuleForm(NetBoxModelForm):
 
     class Meta:
         model = LBRoutingRule
-        fields = [
+        fields = (
             "listener",
             "order",
             "action_type",
@@ -54,7 +55,7 @@ class LBRoutingRuleForm(NetBoxModelForm):
             "return_body",
             "match_path",
             "tags",
-        ]
+        )
 
 
 class LBRoutingRuleFilterForm(NetBoxModelFilterSetForm):
@@ -77,7 +78,7 @@ class LBAclForm(NetBoxModelForm):
 
     class Meta:
         model = LBAcl
-        fields = ["listener", "order", "name", "match_type", "pattern", "case_sensitive", "negate", "tags"]
+        fields = ("listener", "order", "name", "match_type", "pattern", "case_sensitive", "negate", "tags")
 
 
 class LBAclFilterForm(NetBoxModelFilterSetForm):
@@ -128,7 +129,7 @@ class LBMemberHAForm(NetBoxModelForm):
 
     class Meta:
         model = LBMemberHA
-        fields = [
+        fields = (
             "assignment",
             "backup",
             "ssl_client_cert",
@@ -136,7 +137,7 @@ class LBMemberHAForm(NetBoxModelForm):
             "member_port",
             "description",
             "tags",
-        ]
+        )
 
 
 class LBMemberHAFilterForm(NetBoxModelFilterSetForm):

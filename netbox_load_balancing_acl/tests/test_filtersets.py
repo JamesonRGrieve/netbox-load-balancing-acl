@@ -12,6 +12,10 @@ from netbox_load_balancing.models import (
     MemberAssignment,
     Pool,
 )
+from netbox_pki.choices import CATypeChoices
+from netbox_pki.models import PkiCertificateAuthority
+from netbox_services.orm import manager
+
 from netbox_load_balancing_acl.choices import LBRoutingMatchTypeChoices, LBRoutingPathScopeChoices
 from netbox_load_balancing_acl.filtersets import (
     LBFrontendTuningFilterSet,
@@ -19,9 +23,6 @@ from netbox_load_balancing_acl.filtersets import (
     LBRoutingRuleFilterSet,
 )
 from netbox_load_balancing_acl.models import LBFrontendTuning, LBMemberHA, LBRoutingRule
-from netbox_pki.choices import CATypeChoices
-from netbox_pki.models import PkiCertificateAuthority
-from netbox_services.orm import manager
 
 
 def _listener(name):

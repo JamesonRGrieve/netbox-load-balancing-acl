@@ -6,6 +6,7 @@ from django.db.models.signals import post_save
 
 
 def ensure_backend_tuning(sender, instance, created, raw=False, **kwargs):
+    del sender
     from .models import LBBackendTuning
 
     if created and not raw:
@@ -13,6 +14,7 @@ def ensure_backend_tuning(sender, instance, created, raw=False, **kwargs):
 
 
 def ensure_frontend_tuning(sender, instance, created, raw=False, **kwargs):
+    del sender
     from .models import LBFrontendTuning
 
     if created and not raw:

@@ -19,14 +19,14 @@ class LBRoutingMatchTypeChoices(ChoiceSet):
     HOST_STARTS_WITH = "host_starts_with"
     HOST_CONTAINS = "host_contains"
     HOST_MATCHES = "host_matches"
-    CHOICES = [
+    CHOICES = (
         (HOST, "Host header (hdr(host))", "blue"),
         (SNI, "TLS SNI (req.ssl_sni)", "purple"),
         (PATH_PREFIX, "Path prefix (path_beg)", "green"),
         (HOST_STARTS_WITH, "Host starts with", "cyan"),
         (HOST_CONTAINS, "Host contains", "teal"),
         (HOST_MATCHES, "Host matches (exact)", "indigo"),
-    ]
+    )
 
 
 class LBRoutingActionTypeChoices(ChoiceSet):
@@ -51,7 +51,7 @@ class LBRoutingActionTypeChoices(ChoiceSet):
     REDIRECT = "http-request_redirect"
     SET_PATH_REQUEST = "http-request_set-path"
     RETURN_REQUEST = "http-request_return"
-    CHOICES = [
+    CHOICES = (
         (USE_BACKEND, "Route to backend pool (use_backend)", "blue"),
         (DEFAULT_BACKEND, "Default backend (catch-all)", "green"),
         (SET_HEADER_REQUEST, "Set request header", "orange"),
@@ -59,7 +59,7 @@ class LBRoutingActionTypeChoices(ChoiceSet):
         (REDIRECT, "HTTP redirect", "red"),
         (SET_PATH_REQUEST, "Rewrite request path (set-path)", "indigo"),
         (RETURN_REQUEST, "Answer from the edge (http-request return)", "purple"),
-    ]
+    )
 
 
 class LBRoutingPathScopeChoices(ChoiceSet):
@@ -71,10 +71,10 @@ class LBRoutingPathScopeChoices(ChoiceSet):
 
     ROOT = "root"
     ALL = "all"
-    CHOICES = [
+    CHOICES = (
         (ROOT, "Root path only", "blue"),
         (ALL, "Every path", "orange"),
-    ]
+    )
 
 
 class LBClientAuthVerifyChoices(ChoiceSet):

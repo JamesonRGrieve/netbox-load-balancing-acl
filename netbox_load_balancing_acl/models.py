@@ -7,13 +7,12 @@ frontend VIP at ``virtual-pools``). Non-routing actions (request/response header
 scheme redirects) carry no ACL/pool — modeling them natively lets an adopted frontend
 reproduce its whole action array at 0-diff instead of dropping the non-routing actions."""
 
+from django.contrib.postgres.fields import ArrayField
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
 from django.db import models
 from django.urls import reverse
 from netbox.models import NetBoxModel
-
-from django.contrib.postgres.fields import ArrayField
 
 from .choices import (
     LBClientAuthVerifyChoices,
@@ -134,9 +133,11 @@ class LBRoutingRule(NetBoxModel):
     )
 
     class Meta:
-        ordering = ["listener", "order"]
+        ordering = ("listener", "order")
         verbose_name = "LB Routing Rule"
-        constraints = [models.UniqueConstraint(fields=["listener", "order"], name="lb_acl_routing_rule_listener_order")]
+        constraints = (
+            models.UniqueConstraint(fields=["listener", "order"], name="lb_acl_routing_rule_listener_order"),
+        )
 
     def __str__(self) -> str:
         if self.action_type == LBRoutingActionTypeChoices.USE_BACKEND:
@@ -253,10 +254,10 @@ class LBAcl(NetBoxModel):
     negate = models.BooleanField(default=False, help_text="Invert the match (HAProxy `not`).")
 
     class Meta:
-        ordering = ["listener", "order"]
+        ordering = ("listener", "order")
         verbose_name = "LB ACL"
         verbose_name_plural = "LB ACLs"
-        constraints = [models.UniqueConstraint(fields=["listener", "order"], name="lb_acl_listener_order")]
+        constraints = (models.UniqueConstraint(fields=["listener", "order"], name="lb_acl_listener_order"),)
 
     def __str__(self) -> str:
         return f"{self.listener}[{self.order}]: {self.name} {self.match_type} {self.pattern}"
@@ -311,10 +312,10 @@ class LBListenerCertificate(NetBoxModel):
     )
 
     class Meta:
-        ordering = ["listener", "order"]
+        ordering = ("listener", "order")
         verbose_name = "LB Listener Certificate"
         verbose_name_plural = "LB Listener Certificates"
-        constraints = [models.UniqueConstraint(fields=["listener", "order"], name="lb_listener_cert_listener_order")]
+        constraints = (models.UniqueConstraint(fields=["listener", "order"], name="lb_listener_cert_listener_order"),)
 
     def __str__(self) -> str:
         return f"{self.listener}[{self.order}]: {self.ssl_certificate}"
@@ -385,7 +386,7 @@ class LBMemberHA(NetBoxModel):
     )
 
     class Meta:
-        ordering = ["assignment"]
+        ordering = ("assignment",)
         verbose_name = "LB Member HA"
         verbose_name_plural = "LB Member HA"
 
@@ -453,7 +454,7 @@ class LBHealthCheckTuning(NetBoxModel):
     )
 
     class Meta:
-        ordering = ["monitor"]
+        ordering = ("monitor",)
         verbose_name = "LB Health Check Tuning"
         verbose_name_plural = "LB Health Check Tuning"
 
@@ -529,7 +530,7 @@ class LBBackendTuning(NetBoxModel):
     )
 
     class Meta:
-        ordering = ["pool"]
+        ordering = ("pool",)
         verbose_name = "LB Backend Tuning"
         verbose_name_plural = "LB Backend Tuning"
 
@@ -590,7 +591,7 @@ class LBFrontendTuning(NetBoxModel):
     )
 
     class Meta:
-        ordering = ["listener"]
+        ordering = ("listener",)
         verbose_name = "LB Frontend Tuning"
         verbose_name_plural = "LB Frontend Tuning"
 
