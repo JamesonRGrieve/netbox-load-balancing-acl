@@ -7,6 +7,8 @@ frontend VIP at ``virtual-pools``). Non-routing actions (request/response header
 scheme redirects) carry no ACL/pool — modeling them natively lets an adopted frontend
 reproduce its whole action array at 0-diff instead of dropping the non-routing actions."""
 
+from typing import ClassVar
+
 from django.contrib.postgres.fields import ArrayField
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
@@ -133,7 +135,7 @@ class LBRoutingRule(NetBoxModel):
     )
 
     class Meta:
-        ordering = ("listener", "order")
+        ordering: ClassVar[list[str]] = ["listener", "order"]
         verbose_name = "LB Routing Rule"
         constraints = (
             models.UniqueConstraint(fields=["listener", "order"], name="lb_acl_routing_rule_listener_order"),
@@ -254,7 +256,7 @@ class LBAcl(NetBoxModel):
     negate = models.BooleanField(default=False, help_text="Invert the match (HAProxy `not`).")
 
     class Meta:
-        ordering = ("listener", "order")
+        ordering: ClassVar[list[str]] = ["listener", "order"]
         verbose_name = "LB ACL"
         verbose_name_plural = "LB ACLs"
         constraints = (models.UniqueConstraint(fields=["listener", "order"], name="lb_acl_listener_order"),)
@@ -312,7 +314,7 @@ class LBListenerCertificate(NetBoxModel):
     )
 
     class Meta:
-        ordering = ("listener", "order")
+        ordering: ClassVar[list[str]] = ["listener", "order"]
         verbose_name = "LB Listener Certificate"
         verbose_name_plural = "LB Listener Certificates"
         constraints = (models.UniqueConstraint(fields=["listener", "order"], name="lb_listener_cert_listener_order"),)
@@ -386,7 +388,7 @@ class LBMemberHA(NetBoxModel):
     )
 
     class Meta:
-        ordering = ("assignment",)
+        ordering: ClassVar[list[str]] = ["assignment"]
         verbose_name = "LB Member HA"
         verbose_name_plural = "LB Member HA"
 
@@ -454,7 +456,7 @@ class LBHealthCheckTuning(NetBoxModel):
     )
 
     class Meta:
-        ordering = ("monitor",)
+        ordering: ClassVar[list[str]] = ["monitor"]
         verbose_name = "LB Health Check Tuning"
         verbose_name_plural = "LB Health Check Tuning"
 
@@ -530,7 +532,7 @@ class LBBackendTuning(NetBoxModel):
     )
 
     class Meta:
-        ordering = ("pool",)
+        ordering: ClassVar[list[str]] = ["pool"]
         verbose_name = "LB Backend Tuning"
         verbose_name_plural = "LB Backend Tuning"
 
@@ -591,7 +593,7 @@ class LBFrontendTuning(NetBoxModel):
     )
 
     class Meta:
-        ordering = ("listener",)
+        ordering: ClassVar[list[str]] = ["listener"]
         verbose_name = "LB Frontend Tuning"
         verbose_name_plural = "LB Frontend Tuning"
 
