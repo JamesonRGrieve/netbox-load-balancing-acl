@@ -12,6 +12,7 @@ class LBRoutingRuleTable(NetBoxTable):
     match_type = columns.ChoiceFieldColumn()
     path_scope = columns.ChoiceFieldColumn()
     tags = columns.TagColumn(url_name="plugins:netbox_load_balancing_acl:lbroutingrule_list")
+    exclude_paths = columns.ArrayColumn()
 
     class Meta(NetBoxTable.Meta):
         model = LBRoutingRule
