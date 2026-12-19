@@ -4,6 +4,9 @@ from netbox.tables import NetBoxTable, columns
 
 from .models import LBAcl, LBListenerCertificate, LBMemberHA, LBRoutingRule
 
+# An empty list shows the table's dash, like a missing value.
+NO_ITEMS = (None, "", list[str]())
+
 
 class LBRoutingRuleTable(NetBoxTable):
     listener = tables.Column(linkify=True)
@@ -12,7 +15,7 @@ class LBRoutingRuleTable(NetBoxTable):
     match_type = columns.ChoiceFieldColumn()
     path_scope = columns.ChoiceFieldColumn()
     tags = columns.TagColumn(url_name="plugins:netbox_load_balancing_acl:lbroutingrule_list")
-    exclude_paths = columns.ArrayColumn()
+    exclude_paths = columns.ArrayColumn(empty_values=NO_ITEMS)
 
     class Meta(NetBoxTable.Meta):
         model = LBRoutingRule
