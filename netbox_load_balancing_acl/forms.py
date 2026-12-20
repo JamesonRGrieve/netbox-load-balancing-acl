@@ -22,7 +22,7 @@ class LBRoutingRuleForm(NetBoxModelForm):
     # Optional: only a use_backend action targets a pool.
     target_pool: DynamicModelChoiceField = DynamicModelChoiceField(queryset=all_of(Pool), required=False)
 
-    fieldsets = (
+    fieldsets: tuple[FieldSet, ...] = (
         FieldSet("listener", "order", "action_type", name="Action"),
         FieldSet("acl_name", "match_type", "pattern", "case_sensitive", "negate", name="Match (use_backend)"),
         FieldSet("target_pool", name="Backend (use_backend)"),
@@ -79,7 +79,7 @@ class LBRoutingRuleFilterForm(NetBoxModelFilterSetForm):
 class LBAclForm(NetBoxModelForm):
     listener: DynamicModelChoiceField = DynamicModelChoiceField(queryset=all_of(Listener))
 
-    fieldsets = (
+    fieldsets: tuple[FieldSet, ...] = (
         FieldSet("listener", "order", name="ACL"),
         FieldSet("name", "match_type", "pattern", "case_sensitive", "negate", name="Match"),
     )
@@ -103,7 +103,7 @@ class LBListenerCertificateForm(NetBoxModelForm):
     listener: DynamicModelChoiceField = DynamicModelChoiceField(queryset=all_of(Listener))
     certificate: DynamicModelChoiceField = DynamicModelChoiceField(queryset=all_of(PkiCertificate), required=False)
 
-    fieldsets = (
+    fieldsets: tuple[FieldSet, ...] = (
         FieldSet("listener", "order", name="Binding"),
         FieldSet("ssl_certificate", "certificate", "description", name="Certificate"),
     )
@@ -134,7 +134,7 @@ class LBMemberHAForm(NetBoxModelForm):
         label="Member assignment",
     )
 
-    fieldsets = (
+    fieldsets: tuple[FieldSet, ...] = (
         FieldSet("assignment", "backup", "description", name="HA role"),
         FieldSet("ssl_client_cert", "ssl_verify", "member_port", name="Backend mTLS (authenticated origin)"),
     )

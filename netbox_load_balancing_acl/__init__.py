@@ -10,6 +10,8 @@ that intent kept falling back to unstructured ``config_context``. This plugin ad
 making the HAProxy ACL a real, query-able, REST/GraphQL-exposed object.
 """
 
+from __future__ import annotations
+
 from netbox.plugins import PluginConfig
 
 __version__ = "0.0.8"

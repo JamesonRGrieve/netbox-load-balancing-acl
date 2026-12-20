@@ -58,7 +58,7 @@ class LBRoutingRuleTable(NetBoxTable):
 
 class LBAclTable(NetBoxTable):
     listener: tables.Column = tables.Column(linkify=True)
-    name = tables.Column(linkify=True)
+    name: tables.Column = tables.Column(linkify=True)
     match_type: columns.ChoiceFieldColumn = columns.ChoiceFieldColumn()
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_load_balancing_acl:lbacl_list")
 
