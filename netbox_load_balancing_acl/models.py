@@ -432,11 +432,11 @@ class LBMemberHA(NetBoxModel):
         return reverse("plugins:netbox_load_balancing_acl:lbmemberha", args=[self.pk])
 
     @property
-    def member(self):
+    def member(self) -> Any:
         return self.assignment.member
 
     @property
-    def pool(self):
+    def pool(self) -> Any:
         return self.assignment.assigned_object
 
 

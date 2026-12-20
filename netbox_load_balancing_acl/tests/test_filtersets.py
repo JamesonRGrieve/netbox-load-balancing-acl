@@ -5,6 +5,7 @@ LBMemberHA additionally covers the pool filter, which traverses the assignment's
 from __future__ import annotations
 
 from django.contrib.contenttypes.models import ContentType
+from django.db.models import QuerySet
 from django.test import TestCase
 from ipam.models import IPAddress
 from netbox_load_balancing.models import (
@@ -43,10 +44,12 @@ def _assignment(pool: Pool, name: str, address: str) -> MemberAssignment:
 
 
 class LBRoutingRuleFilterSetTest(TestCase):
+    queryset: QuerySet[LBRoutingRule] = manager(LBRoutingRule).all()
+    p1: Pool
+    p2: Pool
+
     l1: Listener
     l2: Listener
-
-    queryset = manager(LBRoutingRule).all()
 
     @classmethod
     def setUpTestData(cls) -> None:
@@ -111,9 +114,11 @@ class LBRoutingRuleFilterSetTest(TestCase):
 
 
 class LBMemberHAFilterSetTest(TestCase):
-    tolley_mirror: MemberAssignment
+    queryset: QuerySet[LBMemberHA] = manager(LBMemberHA).all()
+    tolley: Pool
+    parker: Pool
 
-    queryset = manager(LBMemberHA).all()
+    tolley_mirror: MemberAssignment
 
     @classmethod
     def setUpTestData(cls) -> None:
@@ -147,7 +152,9 @@ class LBMemberHAFilterSetTest(TestCase):
 
 
 class LBFrontendTuningFilterSetTest(TestCase):
-    queryset = manager(LBFrontendTuning).all()
+    queryset: QuerySet[LBFrontendTuning] = manager(LBFrontendTuning).all()
+    failover: PkiCertificateAuthority
+    receiver: LBFrontendTuning
 
     @classmethod
     def setUpTestData(cls) -> None:

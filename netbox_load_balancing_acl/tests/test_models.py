@@ -71,6 +71,9 @@ def make_assignment(target: Pool | Listener, member: Member) -> MemberAssignment
 
 
 class LBRoutingRuleModelTest(TestCase):
+    listener: Listener
+    pool: Pool
+
     @classmethod
     def setUpTestData(cls) -> None:
         cls.listener = make_listener("fe1")
@@ -371,6 +374,8 @@ class LBRoutingRuleModelTest(TestCase):
 
 
 class LBAclModelTest(TestCase):
+    listener: Listener
+
     @classmethod
     def setUpTestData(cls) -> None:
         cls.listener = make_listener("fe-acl")
@@ -421,6 +426,12 @@ class LBAclModelTest(TestCase):
 
 
 class LBMemberHAModelTest(TestCase):
+    pool: Pool
+    primary: Member
+    mirror: Member
+    primary_assignment: MemberAssignment
+    mirror_assignment: MemberAssignment
+
     @classmethod
     def setUpTestData(cls) -> None:
         cls.pool = make_pool("wp_tolley_pool")
