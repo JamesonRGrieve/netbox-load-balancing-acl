@@ -4,15 +4,22 @@
 # action_type choice `http-request_set-path` is app-level (ChoiceSets are not
 # serialized into migrations — see 0003's action_type field), so only the field
 # is added here. Existing rows carry set_path="" and are unaffected.
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from django.db import migrations, models
+
+if TYPE_CHECKING:
+    from django.db.migrations.operations.base import Operation
 
 
 class Migration(migrations.Migration):
-    dependencies = [
+    dependencies: list[tuple[str, str]] = [
         ("netbox_load_balancing_acl", "0008_lbbackendtuning_fallback_nocheck"),
     ]
 
-    operations = [
+    operations: list[Operation] = [
         migrations.AddField(
             model_name="lbroutingrule",
             name="set_path",

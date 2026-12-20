@@ -5,18 +5,25 @@
 # Add LBAcl — first-class, ordered, duplicate-name-capable HAProxy ACL objects, so an
 # adopted pfSense frontend's ha_acls array can be reproduced position-for-position (incl.
 # same-named ACLs that OR their conditions). Additive; LBRoutingRule is unchanged.
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import django.db.models.deletion
 import utilities.json
 from django.db import migrations, models
 
+if TYPE_CHECKING:
+    from django.db.migrations.operations.base import Operation
+
 
 class Migration(migrations.Migration):
-    dependencies = [
+    dependencies: list[tuple[str, str]] = [
         ("netbox_load_balancing_acl", "0003_lbroutingrule_actions"),
         ("netbox_load_balancing", "0007_alter_lbserviceassignment_assigned_object_type_and_more"),
         ("extras", "0001_initial"),
     ]
-    operations = [
+    operations: list[Operation] = [
         migrations.CreateModel(
             name="LBAcl",
             fields=[

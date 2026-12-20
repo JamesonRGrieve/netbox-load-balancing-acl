@@ -5,16 +5,23 @@
 # omg-edge -> house Receiver mTLS failover, where the primary WordPress members are :80 but
 # the house-edge backup must reach the mTLS Receiver on :443. Existing rows get member_port=NULL
 # (fall back to the pool's member_port), so they are unaffected.
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import django.core.validators
 from django.db import migrations, models
 
+if TYPE_CHECKING:
+    from django.db.migrations.operations.base import Operation
+
 
 class Migration(migrations.Migration):
-    dependencies = [
+    dependencies: list[tuple[str, str]] = [
         ("netbox_load_balancing_acl", "0010_lbmemberha_backend_mtls"),
     ]
 
-    operations = [
+    operations: list[Operation] = [
         migrations.AddField(
             model_name="lbmemberha",
             name="member_port",

@@ -3,19 +3,26 @@
 # tuning models (TaggedItem m2m, no table), CustomFieldJSONEncoder on their custom_field_data and lbacl.tags state,
 # and set_path's default="" (0009) that the model never declared. State only: no DDL (card 406).
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import taggit.managers
 import utilities.json
 from django.db import migrations, models
 
+if TYPE_CHECKING:
+    from django.db.migrations.operations.base import Operation
+
 
 class Migration(migrations.Migration):
 
-    dependencies = [
+    dependencies: list[tuple[str, str]] = [
         ('extras', '0138_customfieldchoiceset_choice_colors'),
         ('netbox_load_balancing_acl', '0015_routing_rule_path_scope'),
     ]
 
-    operations = [
+    operations: list[Operation] = [
         migrations.AddField(
             model_name='lbbackendtuning',
             name='tags',

@@ -5,19 +5,26 @@
 # Add LBMemberHA — the HAProxy `backup` keyword as a one-to-one satellite on the upstream
 # MemberAssignment (the pool↔member through-model, i.e. one backend server line). Absence of a
 # row means active; a row declares a standby. Additive; existing models unchanged.
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import django.db.models.deletion
 import taggit.managers
 import utilities.json
 from django.db import migrations, models
 
+if TYPE_CHECKING:
+    from django.db.migrations.operations.base import Operation
+
 
 class Migration(migrations.Migration):
-    dependencies = [
+    dependencies: list[tuple[str, str]] = [
         ("netbox_load_balancing_acl", "0005_lblistenercertificate"),
         ("netbox_load_balancing", "0007_alter_lbserviceassignment_assigned_object_type_and_more"),
         ("extras", "0001_initial"),
     ]
-    operations = [
+    operations: list[Operation] = [
         migrations.CreateModel(
             name="LBMemberHA",
             fields=[

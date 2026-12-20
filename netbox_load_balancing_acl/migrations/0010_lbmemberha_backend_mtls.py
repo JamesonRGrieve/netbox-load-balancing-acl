@@ -5,15 +5,22 @@
 # §2133 omg-edge -> house Receiver Authenticated-Origin-Pull failover forward that
 # the pfSense->OPNsense migration dropped. Existing rows get ssl_client_cert=""
 # (no cert emitted) / ssl_verify=True, so they are unaffected.
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from django.db import migrations, models
+
+if TYPE_CHECKING:
+    from django.db.migrations.operations.base import Operation
 
 
 class Migration(migrations.Migration):
-    dependencies = [
+    dependencies: list[tuple[str, str]] = [
         ("netbox_load_balancing_acl", "0009_lbroutingrule_set_path"),
     ]
 
-    operations = [
+    operations: list[Operation] = [
         migrations.AddField(
             model_name="lbmemberha",
             name="ssl_client_cert",

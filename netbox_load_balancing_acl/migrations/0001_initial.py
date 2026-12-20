@@ -6,22 +6,29 @@
 # are created in netbox_load_balancing's 0001_initial; we depend on that app's LATEST migration
 # (0007) so every table + later alteration exists before this CreateModel runs. The (listener, order)
 # UniqueConstraint enforces a single rule per evaluation slot per listener at the DB level.
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import django.db.models.deletion
 import taggit.managers
 import utilities.json
 from django.db import migrations, models
 
+if TYPE_CHECKING:
+    from django.db.migrations.operations.base import Operation
+
 
 class Migration(migrations.Migration):
-    initial = True
-    dependencies = [
+    initial: bool = True
+    dependencies: list[tuple[str, str]] = [
         ("extras", "0001_initial"),
         (
             "netbox_load_balancing",
             "0007_alter_lbserviceassignment_assigned_object_type_and_more",
         ),
     ]
-    operations = [
+    operations: list[Operation] = [
         migrations.CreateModel(
             name="LBRoutingRule",
             fields=[
