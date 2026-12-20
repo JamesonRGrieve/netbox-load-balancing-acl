@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+from collections.abc import Iterable
+
 import django_filters
-from django.db.models import Q, QuerySet
+from django.db.models import Model, Q, QuerySet
 from netbox.filtersets import NetBoxModelFilterSet
 from netbox_load_balancing.models import HealthMonitor, Listener, Member, MemberAssignment, Pool
 from netbox_pki.models import PkiCertificate, PkiCertificateAuthority
@@ -97,7 +99,7 @@ class LBMemberHAFilterSet(NetBoxModelFilterSet):
         model = LBMemberHA
         fields = ("id", "backup")
 
-    def filter_pool(self, queryset: QuerySet[LBMemberHA], name: str, value: str) -> QuerySet[LBMemberHA]:
+    def filter_pool(self, queryset: QuerySet[LBMemberHA], name: str, value: Iterable[Model]) -> QuerySet[LBMemberHA]:
         if not value:
             return queryset
         return queryset.filter(

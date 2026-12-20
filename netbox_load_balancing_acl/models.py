@@ -7,7 +7,7 @@ frontend VIP at ``virtual-pools``). Non-routing actions (request/response header
 scheme redirects) carry no ACL/pool — modeling them natively lets an adopted frontend
 reproduce its whole action array at 0-diff instead of dropping the non-routing actions."""
 
-from typing import ClassVar
+from typing import TYPE_CHECKING, ClassVar
 
 from django.contrib.postgres.fields import ArrayField
 from django.core.exceptions import ValidationError
@@ -73,6 +73,9 @@ class LBRoutingRule(NetBoxModel):
         default=False,
         help_text="Invert the match (matches when the pattern does NOT apply).",
     )
+    if TYPE_CHECKING:
+        target_pool_id: int | None
+
     target_pool = models.ForeignKey(
         "netbox_load_balancing.Pool",
         on_delete=models.PROTECT,
@@ -343,6 +346,9 @@ class LBMemberHA(NetBoxModel):
 
     ``MemberAssignment`` also attaches members to a ``HealthMonitor``; ``backup`` is meaningless
     there, so ``clean()`` constrains the assignment to a ``Pool``."""
+
+    if TYPE_CHECKING:
+        assignment_id: int
 
     assignment = models.OneToOneField(
         "netbox_load_balancing.MemberAssignment",
