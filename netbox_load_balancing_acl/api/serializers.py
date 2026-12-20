@@ -206,7 +206,7 @@ class LBFrontendTuningSerializer(NetBoxModelSerializer):
         view_name="plugins-api:netbox_load_balancing_acl-api:lbfrontendtuning-detail"
     )
     listener: ListenerSerializer = ListenerSerializer(nested=True)
-    client_auth_cas = SerializedPKRelatedField(
+    client_auth_cas: Any = SerializedPKRelatedField(
         queryset=PkiCertificateAuthority.objects.all(),
         serializer=PkiCertificateAuthoritySerializer,
         nested=True,

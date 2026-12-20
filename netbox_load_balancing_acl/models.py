@@ -588,7 +588,7 @@ class LBFrontendTuning(NetBoxModel):
         default="",
         help_text="Raw HAProxy config lines injected into the frontend (pass-thru). One line per option.",
     )
-    client_auth_cas = models.ManyToManyField(
+    client_auth_cas: models.ManyToManyField[Any, Any] = models.ManyToManyField(
         "netbox_pki.PkiCertificateAuthority",
         blank=True,
         related_name="lb_frontend_tunings",

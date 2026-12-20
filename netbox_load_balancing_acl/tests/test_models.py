@@ -7,6 +7,8 @@ LBMemberHA is exercised against real Member / Pool / MemberAssignment rows — t
 off the assignment (the server line), so the tests assert the one-to-one, the CASCADE from the
 assignment, and that clean() refuses a health-monitor assignment."""
 
+from __future__ import annotations
+
 import importlib
 from typing import Any
 
@@ -496,6 +498,10 @@ class LBMemberHAModelTest(TestCase):
 class LBFrontendTuningClientAuthModelTest(TestCase):
     """The §2133 house Receiver: its frontend trusts the Cloudflare origin-pull CAs plus the
     omg-edge-failover CA, referenced on the device by each CA's trust_refid."""
+
+    failover: Any
+
+    cf: Any
 
     @classmethod
     def setUpTestData(cls) -> None:

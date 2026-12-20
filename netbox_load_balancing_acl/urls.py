@@ -1,10 +1,12 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from django.urls import path
+from __future__ import annotations
+
+from django.urls import URLPattern, path
 from netbox.views.generic import ObjectChangeLogView, ObjectJournalView
 
 from . import models, views
 
-urlpatterns = [
+urlpatterns: list[URLPattern] = [
     path("routing-rules/", views.LBRoutingRuleListView.as_view(), name="lbroutingrule_list"),
     path("routing-rules/add/", views.LBRoutingRuleEditView.as_view(), name="lbroutingrule_add"),
     path(

@@ -52,10 +52,10 @@ class _CRUD(
 ):
     # Plugin API views register under `plugins-api:<app_label>-api`; without this the test
     # base reverses `<app_label>-api:…` → NoReverseMatch. See utilities/testing/api.py.
-    view_namespace = "plugins-api:netbox_load_balancing_acl"
+    view_namespace: ClassVar[str] = "plugins-api:netbox_load_balancing_acl"
 
     @classmethod
-    def setUpClass(cls):
+    def setUpClass(cls) -> None:
         # The loader also collects this abstract base; skip it (it has no model).
         if cls is _CRUD:
             raise unittest.SkipTest("abstract API test base")
