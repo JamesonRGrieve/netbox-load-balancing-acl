@@ -44,7 +44,7 @@ class LBRoutingRuleFilterSetTest(TestCase):
     queryset = manager(LBRoutingRule).all()
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cls.l1 = _listener("fe1")
         cls.l2 = _listener("fe2")
         cls.p1 = manager(Pool).create(name="pool1")
@@ -71,23 +71,23 @@ class LBRoutingRuleFilterSetTest(TestCase):
             order=10,
         )
 
-    def test_listener_id(self):
+    def test_listener_id(self) -> None:
         self.assertEqual(LBRoutingRuleFilterSet({"listener_id": [self.l1.pk]}, self.queryset).qs.count(), 2)
 
-    def test_target_pool_id(self):
+    def test_target_pool_id(self) -> None:
         self.assertEqual(LBRoutingRuleFilterSet({"target_pool_id": [self.p1.pk]}, self.queryset).qs.count(), 2)
 
-    def test_match_type(self):
+    def test_match_type(self) -> None:
         self.assertEqual(
             LBRoutingRuleFilterSet({"match_type": [LBRoutingMatchTypeChoices.SNI]}, self.queryset).qs.count(),
             1,
         )
 
-    def test_search_pattern_and_listener(self):
+    def test_search_pattern_and_listener(self) -> None:
         self.assertEqual(LBRoutingRuleFilterSet({"q": "zephyrex"}, self.queryset).qs.count(), 2)
         self.assertEqual(LBRoutingRuleFilterSet({"q": "fe2"}, self.queryset).qs.count(), 1)
 
-    def test_path_scope(self):
+    def test_path_scope(self) -> None:
         manager(LBRoutingRule).create(
             listener=self.l2,
             action_type="http-request_set-path",
@@ -109,7 +109,7 @@ class LBMemberHAFilterSetTest(TestCase):
     queryset = manager(LBMemberHA).all()
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cls.tolley = manager(Pool).create(name="wp_tolley_pool")
         cls.parker = manager(Pool).create(name="wp_parker_pool")
         tolley_primary = _assignment(cls.tolley, "tolley-wordpress", "203.0.113.6/25")
@@ -120,21 +120,21 @@ class LBMemberHAFilterSetTest(TestCase):
         manager(LBMemberHA).create(assignment=cls.tolley_mirror, backup=True, description="house mirror")
         manager(LBMemberHA).create(assignment=parker_mirror, backup=True)
 
-    def test_pool_id(self):
+    def test_pool_id(self) -> None:
         self.assertEqual(LBMemberHAFilterSet({"pool_id": [self.tolley.pk]}, self.queryset).qs.count(), 2)
         self.assertEqual(LBMemberHAFilterSet({"pool_id": [self.parker.pk]}, self.queryset).qs.count(), 1)
 
-    def test_member_id(self):
+    def test_member_id(self) -> None:
         self.assertEqual(
             LBMemberHAFilterSet({"member_id": [self.tolley_mirror.member.pk]}, self.queryset).qs.count(),
             1,
         )
 
-    def test_backup(self):
+    def test_backup(self) -> None:
         self.assertEqual(LBMemberHAFilterSet({"backup": True}, self.queryset).qs.count(), 2)
         self.assertEqual(LBMemberHAFilterSet({"backup": False}, self.queryset).qs.count(), 1)
 
-    def test_search_member_name_and_description(self):
+    def test_search_member_name_and_description(self) -> None:
         self.assertEqual(LBMemberHAFilterSet({"q": "parker"}, self.queryset).qs.count(), 1)
         self.assertEqual(LBMemberHAFilterSet({"q": "house mirror"}, self.queryset).qs.count(), 1)
 
@@ -143,7 +143,7 @@ class LBFrontendTuningFilterSetTest(TestCase):
     queryset = manager(LBFrontendTuning).all()
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cls.failover = manager(PkiCertificateAuthority).create(
             name="omg-edge-failover CA 2026", ca_type=CATypeChoices.SELF_SIGNED, trust_refid="0e2133fa11ca0"
         )
@@ -152,7 +152,7 @@ class LBFrontendTuningFilterSetTest(TestCase):
         cls.receiver.client_auth_cas.add(cls.failover)
         _listener("http")
 
-    def test_client_auth_ca_id(self):
+    def test_client_auth_ca_id(self) -> None:
         qs = LBFrontendTuningFilterSet({"client_auth_ca_id": [self.failover.pk]}, self.queryset).qs
         self.assertEqual(list(qs), [self.receiver])
 
@@ -162,7 +162,7 @@ class LBFrontendTuningFilterSetTest(TestCase):
         qs = LBFrontendTuningFilterSet({"client_auth_verify": "optional"}, self.queryset).qs
         self.assertEqual(list(qs), [self.receiver])
 
-    def test_client_cert_exempt_host(self):
+    def test_client_cert_exempt_host(self) -> None:
         self.receiver.client_cert_exempt_hosts = ["canary.example.com"]
         self.receiver.save()
         fs = LBFrontendTuningFilterSet

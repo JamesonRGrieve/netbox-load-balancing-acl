@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+from __future__ import annotations
+
 import django_tables2 as tables
 from netbox.tables import NetBoxTable, columns
 
@@ -9,13 +11,13 @@ NO_ITEMS = (None, "", list[str]())
 
 
 class LBRoutingRuleTable(NetBoxTable):
-    listener = tables.Column(linkify=True)
-    target_pool = tables.Column(linkify=True)
-    action_type = columns.ChoiceFieldColumn()
-    match_type = columns.ChoiceFieldColumn()
-    path_scope = columns.ChoiceFieldColumn()
-    tags = columns.TagColumn(url_name="plugins:netbox_load_balancing_acl:lbroutingrule_list")
-    exclude_paths = columns.ArrayColumn(empty_values=NO_ITEMS)
+    listener: tables.Column = tables.Column(linkify=True)
+    target_pool: tables.Column = tables.Column(linkify=True)
+    action_type: columns.ChoiceFieldColumn = columns.ChoiceFieldColumn()
+    match_type: columns.ChoiceFieldColumn = columns.ChoiceFieldColumn()
+    path_scope: columns.ChoiceFieldColumn = columns.ChoiceFieldColumn()
+    tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_load_balancing_acl:lbroutingrule_list")
+    exclude_paths: columns.ArrayColumn = columns.ArrayColumn(empty_values=NO_ITEMS)
 
     class Meta(NetBoxTable.Meta):
         model = LBRoutingRule
@@ -55,10 +57,10 @@ class LBRoutingRuleTable(NetBoxTable):
 
 
 class LBAclTable(NetBoxTable):
-    listener = tables.Column(linkify=True)
+    listener: tables.Column = tables.Column(linkify=True)
     name = tables.Column(linkify=True)
-    match_type = columns.ChoiceFieldColumn()
-    tags = columns.TagColumn(url_name="plugins:netbox_load_balancing_acl:lbacl_list")
+    match_type: columns.ChoiceFieldColumn = columns.ChoiceFieldColumn()
+    tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_load_balancing_acl:lbacl_list")
 
     class Meta(NetBoxTable.Meta):
         model = LBAcl
@@ -80,10 +82,10 @@ class LBAclTable(NetBoxTable):
 
 
 class LBListenerCertificateTable(NetBoxTable):
-    listener = tables.Column(linkify=True)
-    ssl_certificate = tables.Column(linkify=True)
-    certificate = tables.Column(linkify=True)
-    tags = columns.TagColumn(url_name="plugins:netbox_load_balancing_acl:lblistenercertificate_list")
+    listener: tables.Column = tables.Column(linkify=True)
+    ssl_certificate: tables.Column = tables.Column(linkify=True)
+    certificate: tables.Column = tables.Column(linkify=True)
+    tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_load_balancing_acl:lblistenercertificate_list")
 
     class Meta(NetBoxTable.Meta):
         model = LBListenerCertificate
@@ -103,11 +105,11 @@ class LBListenerCertificateTable(NetBoxTable):
 
 
 class LBMemberHATable(NetBoxTable):
-    assignment = tables.Column(linkify=True)
-    pool = tables.Column(accessor="assignment__assigned_object", linkify=True, orderable=False)
-    member = tables.Column(accessor="assignment__member", linkify=True, orderable=False)
-    backup = columns.BooleanColumn()
-    tags = columns.TagColumn(url_name="plugins:netbox_load_balancing_acl:lbmemberha_list")
+    assignment: tables.Column = tables.Column(linkify=True)
+    pool: tables.Column = tables.Column(accessor="assignment__assigned_object", linkify=True, orderable=False)
+    member: tables.Column = tables.Column(accessor="assignment__member", linkify=True, orderable=False)
+    backup: columns.BooleanColumn = columns.BooleanColumn()
+    tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_load_balancing_acl:lbmemberha_list")
 
     class Meta(NetBoxTable.Meta):
         model = LBMemberHA

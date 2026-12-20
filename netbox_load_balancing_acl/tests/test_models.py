@@ -72,11 +72,11 @@ def make_assignment(target: Pool | Listener, member: Member) -> MemberAssignment
 
 class LBRoutingRuleModelTest(TestCase):
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cls.listener = make_listener("fe1")
         cls.pool = make_pool("pool1")
 
-    def test_create_str_url_color_defaults(self):
+    def test_create_str_url_color_defaults(self) -> None:
         r = manager(LBRoutingRule).create(
             listener=self.listener,
             match_type=LBRoutingMatchTypeChoices.HOST,
@@ -89,7 +89,7 @@ class LBRoutingRuleModelTest(TestCase):
         self.assertFalse(r.negate)
         self.assertEqual(r.get_match_type_color(), "blue")
 
-    def test_unique_listener_order(self):
+    def test_unique_listener_order(self) -> None:
         manager(LBRoutingRule).create(
             listener=self.listener,
             match_type=LBRoutingMatchTypeChoices.HOST,
@@ -106,7 +106,7 @@ class LBRoutingRuleModelTest(TestCase):
                 order=10,
             )
 
-    def test_same_order_distinct_listeners_allowed(self):
+    def test_same_order_distinct_listeners_allowed(self) -> None:
         other = make_listener("fe2")
         manager(LBRoutingRule).create(
             listener=self.listener,
@@ -124,7 +124,7 @@ class LBRoutingRuleModelTest(TestCase):
         )
         self.assertEqual(r2.order, 5)
 
-    def test_cascade_from_listener(self):
+    def test_cascade_from_listener(self) -> None:
         r = manager(LBRoutingRule).create(
             listener=self.listener,
             match_type=LBRoutingMatchTypeChoices.PATH_PREFIX,
@@ -135,7 +135,7 @@ class LBRoutingRuleModelTest(TestCase):
         self.listener.delete()
         self.assertFalse(manager(LBRoutingRule).filter(pk=pk).exists())
 
-    def test_protect_target_pool(self):
+    def test_protect_target_pool(self) -> None:
         protected_pool = make_pool("protected")
         manager(LBRoutingRule).create(
             listener=self.listener,
@@ -148,7 +148,7 @@ class LBRoutingRuleModelTest(TestCase):
 
     # ── action-type generalization (header / redirect / match-variants) ──
 
-    def test_use_backend_is_default_action(self):
+    def test_use_backend_is_default_action(self) -> None:
         r = manager(LBRoutingRule).create(
             listener=self.listener,
             match_type=LBRoutingMatchTypeChoices.HOST_MATCHES,
@@ -159,7 +159,7 @@ class LBRoutingRuleModelTest(TestCase):
         self.assertEqual(r.get_match_type_color(), "indigo")  # host_matches
         self.assertEqual(r.get_action_type_color(), "blue")
 
-    def test_header_action_no_pool(self):
+    def test_header_action_no_pool(self) -> None:
         r = manager(LBRoutingRule).create(
             listener=self.listener,
             action_type=LBRoutingActionTypeChoices.SET_HEADER_REQUEST,
@@ -171,7 +171,7 @@ class LBRoutingRuleModelTest(TestCase):
         self.assertIsNone(r.target_pool)
         self.assertIn("X-Forwarded-Proto", str(r))
 
-    def test_redirect_action_no_pool(self):
+    def test_redirect_action_no_pool(self) -> None:
         r = manager(LBRoutingRule).create(
             listener=self.listener,
             action_type=LBRoutingActionTypeChoices.REDIRECT,
@@ -181,7 +181,7 @@ class LBRoutingRuleModelTest(TestCase):
         r.full_clean()
         self.assertIn("redirect", str(r))
 
-    def test_clean_use_backend_requires_pool_and_match(self):
+    def test_clean_use_backend_requires_pool_and_match(self) -> None:
         r = LBRoutingRule(
             listener=self.listener,
             action_type=LBRoutingActionTypeChoices.USE_BACKEND,
@@ -191,7 +191,7 @@ class LBRoutingRuleModelTest(TestCase):
         with self.assertRaises(ValidationError):
             r.clean()
 
-    def test_clean_redirect_requires_rule(self):
+    def test_clean_redirect_requires_rule(self) -> None:
         r = LBRoutingRule(
             listener=self.listener,
             action_type=LBRoutingActionTypeChoices.REDIRECT,
@@ -200,7 +200,7 @@ class LBRoutingRuleModelTest(TestCase):
         with self.assertRaises(ValidationError):
             r.clean()
 
-    def test_clean_return_requires_match_type_and_body(self):
+    def test_clean_return_requires_match_type_and_body(self) -> None:
         r = LBRoutingRule(
             listener=self.listener,
             action_type=LBRoutingActionTypeChoices.RETURN_REQUEST,
@@ -235,7 +235,7 @@ class LBRoutingRuleModelTest(TestCase):
             **kw,
         )
 
-    def test_return_match_path_round_trips(self):
+    def test_return_match_path_round_trips(self) -> None:
         r = self._return_rule(match_path="/robots.txt")
         r.clean()
         r.save()
@@ -243,20 +243,20 @@ class LBRoutingRuleModelTest(TestCase):
         self.assertEqual(r.match_path, "/robots.txt")
         self.assertEqual(str(r), f"{self.listener}: return 200 if host dev.example.com path /robots.txt")
 
-    def test_return_without_match_path_keeps_host_only(self):
+    def test_return_without_match_path_keeps_host_only(self) -> None:
         r = self._return_rule()
         r.clean()
         self.assertEqual((r.match_path, str(r)), ("", f"{self.listener}: return 200 if host dev.example.com"))
 
-    def test_clean_match_path_must_be_absolute(self):
+    def test_clean_match_path_must_be_absolute(self) -> None:
         with self.assertRaises(ValidationError):
             self._return_rule(match_path="robots.txt").clean()
 
-    def test_clean_match_path_only_on_return(self):
+    def test_clean_match_path_only_on_return(self) -> None:
         with self.assertRaises(ValidationError):
             self._set_path_rule(set_path="/home", match_path="/robots.txt").clean()
 
-    def test_use_backend_match_path_round_trips(self):
+    def test_use_backend_match_path_round_trips(self) -> None:
         r = LBRoutingRule(
             listener=self.listener,
             action_type=LBRoutingActionTypeChoices.USE_BACKEND,
@@ -272,7 +272,7 @@ class LBRoutingRuleModelTest(TestCase):
         self.assertEqual(r.match_path, "/linphone/")
         self.assertEqual(str(r), f"{self.listener}: host prov.example.com path /linphone/ → {self.pool}")
 
-    def test_clean_use_backend_match_path_must_be_absolute(self):
+    def test_clean_use_backend_match_path_must_be_absolute(self) -> None:
         with self.assertRaises(ValidationError):
             LBRoutingRule(
                 listener=self.listener,
@@ -294,7 +294,7 @@ class LBRoutingRuleModelTest(TestCase):
             **kw,
         )
 
-    def test_set_path_defaults_to_root_scope(self):
+    def test_set_path_defaults_to_root_scope(self) -> None:
         r = self._set_path_rule(set_path="/home")
         r.clean()
         r.save()
@@ -302,7 +302,7 @@ class LBRoutingRuleModelTest(TestCase):
         self.assertEqual((r.path_scope, r.exclude_paths), (LBRoutingPathScopeChoices.ROOT, []))
         self.assertEqual(str(r), f"{self.listener}: set-path /home if host git.example.com")
 
-    def test_set_path_all_scope_with_excludes(self):
+    def test_set_path_all_scope_with_excludes(self) -> None:
         r = self._set_path_rule(
             set_path="/Org%[path]",
             path_scope=LBRoutingPathScopeChoices.ALL,
@@ -314,22 +314,22 @@ class LBRoutingRuleModelTest(TestCase):
         self.assertEqual(r.exclude_paths, ["/Org", "/api", "/assets", "/user"])
         self.assertTrue(str(r).endswith("(all paths)"))
 
-    def test_clean_all_scope_requires_path_fmt(self):
+    def test_clean_all_scope_requires_path_fmt(self) -> None:
         with self.assertRaises(ValidationError):
             self._set_path_rule(set_path="/Org", path_scope=LBRoutingPathScopeChoices.ALL).clean()
 
-    def test_clean_excludes_require_all_scope(self):
+    def test_clean_excludes_require_all_scope(self) -> None:
         with self.assertRaises(ValidationError):
             self._set_path_rule(set_path="/home", exclude_paths=["/api"]).clean()
 
-    def test_clean_rejects_bad_exclude_entries(self):
+    def test_clean_rejects_bad_exclude_entries(self) -> None:
         for bad in (["api"], ["/a b"], ["/a\tb"], ["/api", "/api"]):
             with self.subTest(bad=bad), self.assertRaises(ValidationError):
                 self._set_path_rule(
                     set_path="/Org%[path]", path_scope=LBRoutingPathScopeChoices.ALL, exclude_paths=bad
                 ).clean()
 
-    def test_clean_scope_fields_only_on_set_path(self):
+    def test_clean_scope_fields_only_on_set_path(self) -> None:
         for kw in ({"path_scope": LBRoutingPathScopeChoices.ALL}, {"exclude_paths": ["/api"]}):
             r = LBRoutingRule(
                 listener=self.listener, match_type="host", pattern="x.example", target_pool=self.pool, order=17, **kw
@@ -337,7 +337,7 @@ class LBRoutingRuleModelTest(TestCase):
             with self.subTest(kw=kw), self.assertRaises(ValidationError):
                 r.clean()
 
-    def test_clean_set_header_requires_name(self):
+    def test_clean_set_header_requires_name(self) -> None:
         r = LBRoutingRule(
             listener=self.listener,
             action_type=LBRoutingActionTypeChoices.SET_HEADER_RESPONSE,
@@ -347,7 +347,7 @@ class LBRoutingRuleModelTest(TestCase):
         with self.assertRaises(ValidationError):
             r.clean()
 
-    def test_default_backend_action(self):
+    def test_default_backend_action(self) -> None:
         r = manager(LBRoutingRule).create(
             listener=self.listener,
             action_type=LBRoutingActionTypeChoices.DEFAULT_BACKEND,
@@ -360,7 +360,7 @@ class LBRoutingRuleModelTest(TestCase):
         self.assertIn("default_backend", str(r))
         self.assertEqual(r.target_pool, self.pool)
 
-    def test_clean_default_backend_requires_pool(self):
+    def test_clean_default_backend_requires_pool(self) -> None:
         r = LBRoutingRule(
             listener=self.listener,
             action_type=LBRoutingActionTypeChoices.DEFAULT_BACKEND,
@@ -372,10 +372,10 @@ class LBRoutingRuleModelTest(TestCase):
 
 class LBAclModelTest(TestCase):
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cls.listener = make_listener("fe-acl")
 
-    def test_create_and_str(self):
+    def test_create_and_str(self) -> None:
         a = manager(LBAcl).create(
             listener=self.listener,
             order=0,
@@ -387,7 +387,7 @@ class LBAclModelTest(TestCase):
         self.assertIn("/plugins/lb-acl/acls/", a.get_absolute_url())
         self.assertEqual(a.get_match_type_color(), "cyan")
 
-    def test_duplicate_names_allowed(self):
+    def test_duplicate_names_allowed(self) -> None:
         # pfSense permits two ACLs with the same name (OR of conditions) — distinct order.
         manager(LBAcl).create(
             listener=self.listener,
@@ -406,7 +406,7 @@ class LBAclModelTest(TestCase):
         self.assertEqual(manager(LBAcl).filter(name="acl_wp_bighearts").count(), 2)
         self.assertEqual(a2.order, 1)
 
-    def test_unique_listener_order(self):
+    def test_unique_listener_order(self) -> None:
         manager(LBAcl).create(
             listener=self.listener, order=5, name="a", match_type=LBRoutingMatchTypeChoices.HOST_MATCHES, pattern="a"
         )
@@ -422,61 +422,61 @@ class LBAclModelTest(TestCase):
 
 class LBMemberHAModelTest(TestCase):
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cls.pool = make_pool("wp_tolley_pool")
         cls.primary = make_member("wp_tolley_pool-wordpress", "203.0.113.6/25")
         cls.mirror = make_member("wp_tolley_pool-mirror", "198.18.0.6/24")
         cls.primary_assignment = make_assignment(cls.pool, cls.primary)
         cls.mirror_assignment = make_assignment(cls.pool, cls.mirror)
 
-    def test_defaults_to_backup(self):
+    def test_defaults_to_backup(self) -> None:
         ha = manager(LBMemberHA).create(assignment=self.mirror_assignment)
         ha.full_clean()
         self.assertTrue(ha.backup)
         self.assertIn("backup", str(ha))
         self.assertIn("/plugins/lb-acl/member-ha/", ha.get_absolute_url())
 
-    def test_member_and_pool_properties(self):
+    def test_member_and_pool_properties(self) -> None:
         ha = manager(LBMemberHA).create(assignment=self.mirror_assignment)
         self.assertEqual(ha.member, self.mirror)
         self.assertEqual(ha.pool, self.pool)
 
-    def test_explicit_active_role(self):
+    def test_explicit_active_role(self) -> None:
         ha = manager(LBMemberHA).create(assignment=self.primary_assignment, backup=False)
         ha.full_clean()
         self.assertIn("active", str(ha))
 
-    def test_one_role_per_assignment(self):
+    def test_one_role_per_assignment(self) -> None:
         manager(LBMemberHA).create(assignment=self.mirror_assignment)
         with self.assertRaises(IntegrityError), transaction.atomic():
             manager(LBMemberHA).create(assignment=self.mirror_assignment, backup=False)
 
-    def test_cascade_from_assignment(self):
+    def test_cascade_from_assignment(self) -> None:
         ha = manager(LBMemberHA).create(assignment=self.mirror_assignment)
         pk = ha.pk
         self.mirror_assignment.delete()
         self.assertFalse(manager(LBMemberHA).filter(pk=pk).exists())
 
-    def test_clean_rejects_health_monitor_assignment(self):
+    def test_clean_rejects_health_monitor_assignment(self) -> None:
         monitor = manager(HealthMonitor).create(name="wp-http-check")
         ha = LBMemberHA(assignment=make_assignment(monitor, self.mirror))
         with self.assertRaises(ValidationError):
             ha.clean()
 
-    def test_member_port_defaults_null(self):
+    def test_member_port_defaults_null(self) -> None:
         # Absent override => fall back to the pool's member_port (unchanged behaviour).
         ha = manager(LBMemberHA).create(assignment=self.mirror_assignment)
         ha.full_clean()
         self.assertIsNone(ha.member_port)
 
-    def test_member_port_override_accepted(self):
+    def test_member_port_override_accepted(self) -> None:
         # §2133: the house-edge backup forwards to the mTLS Receiver on :443 while the
         # pool's primary WordPress members stay :80.
         ha = manager(LBMemberHA).create(assignment=self.mirror_assignment, member_port=443)
         ha.full_clean()
         self.assertEqual(manager(LBMemberHA).get(pk=ha.pk).member_port, 443)
 
-    def test_member_port_out_of_range_rejected(self):
+    def test_member_port_out_of_range_rejected(self) -> None:
         ha = LBMemberHA(assignment=self.mirror_assignment, member_port=70000)
         with self.assertRaises(ValidationError):
             ha.full_clean()
@@ -487,7 +487,7 @@ class LBFrontendTuningClientAuthModelTest(TestCase):
     omg-edge-failover CA, referenced on the device by each CA's trust_refid."""
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cls.cf = manager(PkiCertificateAuthority).create(
             name="cf-origin-pull", ca_type=CATypeChoices.EXTERNAL, trust_refid="6a9ac549cc8d0"
         )
@@ -495,12 +495,12 @@ class LBFrontendTuningClientAuthModelTest(TestCase):
             name="omg-edge-failover CA 2026", ca_type=CATypeChoices.SELF_SIGNED, trust_refid="0e2133fa11ca0"
         )
 
-    def test_client_auth_cas_default_empty(self):
+    def test_client_auth_cas_default_empty(self) -> None:
         tuning = make_listener("plain").tuning
         tuning.full_clean()
         self.assertFalse(tuning.client_auth_cas.exists())
 
-    def test_client_auth_cas_saved(self):
+    def test_client_auth_cas_saved(self) -> None:
         tuning = make_listener("receiver").tuning
         tuning.client_auth_cas.set([self.cf, self.failover])
         tuning.full_clean()
@@ -509,13 +509,13 @@ class LBFrontendTuningClientAuthModelTest(TestCase):
             sorted(stored.client_auth_cas.values_list("trust_refid", flat=True)), ["0e2133fa11ca0", "6a9ac549cc8d0"]
         )
 
-    def test_deleting_ca_drops_only_the_link(self):
+    def test_deleting_ca_drops_only_the_link(self) -> None:
         tuning = make_listener("drop").tuning
         tuning.client_auth_cas.set([self.cf, self.failover])
         self.failover.delete()
         self.assertEqual(list(manager(LBFrontendTuning).get(pk=tuning.pk).client_auth_cas.all()), [self.cf])
 
-    def test_reverse_accessor_from_ca(self):
+    def test_reverse_accessor_from_ca(self) -> None:
         tuning = make_listener("rev").tuning
         tuning.client_auth_cas.add(self.cf)
         self.assertEqual(list(self.cf.lb_frontend_tunings.all()), [tuning])
@@ -524,12 +524,12 @@ class LBFrontendTuningClientAuthModelTest(TestCase):
 class LBFrontendTuningClientCertExemptHostsTest(TestCase):
     """Hosts an mTLS frontend lets through without a client certificate (issue #1)."""
 
-    def test_defaults_empty(self):
+    def test_defaults_empty(self) -> None:
         tuning = make_listener("plain-exempt").tuning
         tuning.full_clean()
         self.assertEqual(tuning.client_cert_exempt_hosts, [])
 
-    def test_hosts_saved_in_order(self):
+    def test_hosts_saved_in_order(self) -> None:
         tuning = make_listener("receiver-exempt").tuning
         tuning.client_cert_exempt_hosts = ["canary.example.com", "health.example.net"]
         tuning.full_clean()
@@ -539,7 +539,7 @@ class LBFrontendTuningClientCertExemptHostsTest(TestCase):
             ["canary.example.com", "health.example.net"],
         )
 
-    def test_invalid_hosts_rejected(self):
+    def test_invalid_hosts_rejected(self) -> None:
         tuning = make_listener("bad-exempt").tuning
         bad_hosts = [
             "Canary.example.com",
@@ -585,16 +585,16 @@ class EdgeRequestTimeoutTest(TestCase):
     every pool/listener gets a tuning row automatically, and nothing may be set at or below
     Cloudflare's timeout (the edge must never cut a request first)."""
 
-    def test_new_pool_gets_backend_tuning_with_default(self):
+    def test_new_pool_gets_backend_tuning_with_default(self) -> None:
         tuning = manager(LBBackendTuning).get(pool=make_pool("auto-pool"))
         self.assertEqual(tuning.timeout_server, CLOUDFLARE_ORIGIN_TIMEOUT_SECONDS + 1)
         self.assertEqual(tuning.timeout_server, EDGE_REQUEST_TIMEOUT_SECONDS)
 
-    def test_new_listener_gets_frontend_tuning_with_default(self):
+    def test_new_listener_gets_frontend_tuning_with_default(self) -> None:
         tuning = manager(LBFrontendTuning).get(listener=make_listener("auto-fe"))
         self.assertEqual(tuning.timeout_client, EDGE_REQUEST_TIMEOUT_SECONDS)
 
-    def test_timeouts_at_or_below_cloudflare_rejected(self):
+    def test_timeouts_at_or_below_cloudflare_rejected(self) -> None:
         backend = make_pool("bad-pool").tuning
         backend.timeout_server = CLOUDFLARE_ORIGIN_TIMEOUT_SECONDS
         with self.assertRaises(ValidationError):
@@ -604,20 +604,20 @@ class EdgeRequestTimeoutTest(TestCase):
         with self.assertRaises(ValidationError):
             frontend.full_clean()
 
-    def test_longer_override_allowed(self):
+    def test_longer_override_allowed(self) -> None:
         backend = make_pool("slow-pool").tuning
         backend.timeout_server = 300
         backend.full_clean()
         backend.save()
         self.assertEqual(manager(LBBackendTuning).get(pk=backend.pk).timeout_server, 300)
 
-    def test_saving_existing_pool_does_not_duplicate_tuning(self):
+    def test_saving_existing_pool_does_not_duplicate_tuning(self) -> None:
         pool = make_pool("resave")
         pool.description = "edited"
         pool.save()
         self.assertEqual(manager(LBBackendTuning).filter(pool=pool).count(), 1)
 
-    def test_backfill_creates_rows_only_where_missing(self):
+    def test_backfill_creates_rows_only_where_missing(self) -> None:
         # Pools/listeners that predate the signal (rows removed here to simulate them) are
         # backfilled by migration 0013 with the default; existing rows are left untouched.
         untuned_pool = make_pool("legacy-pool")

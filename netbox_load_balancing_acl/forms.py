@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+from __future__ import annotations
+
 from django import forms
 from netbox.forms import NetBoxModelFilterSetForm, NetBoxModelForm
 from netbox_load_balancing.models import Listener, Member, MemberAssignment, Pool
@@ -16,9 +18,9 @@ from .models import LBAcl, LBListenerCertificate, LBMemberHA, LBRoutingRule
 
 
 class LBRoutingRuleForm(NetBoxModelForm):
-    listener = DynamicModelChoiceField(queryset=all_of(Listener))
+    listener: DynamicModelChoiceField = DynamicModelChoiceField(queryset=all_of(Listener))
     # Optional: only a use_backend action targets a pool.
-    target_pool = DynamicModelChoiceField(queryset=all_of(Pool), required=False)
+    target_pool: DynamicModelChoiceField = DynamicModelChoiceField(queryset=all_of(Pool), required=False)
 
     fieldsets = (
         FieldSet("listener", "order", "action_type", name="Action"),
@@ -60,16 +62,22 @@ class LBRoutingRuleForm(NetBoxModelForm):
 
 class LBRoutingRuleFilterForm(NetBoxModelFilterSetForm):
     model = LBRoutingRule
-    listener_id = DynamicModelMultipleChoiceField(queryset=all_of(Listener), required=False, label="Listener")
-    target_pool_id = DynamicModelMultipleChoiceField(queryset=all_of(Pool), required=False, label="Target pool")
-    action_type = forms.MultipleChoiceField(choices=LBRoutingActionTypeChoices, required=False)
-    match_type = forms.MultipleChoiceField(choices=LBRoutingMatchTypeChoices, required=False)
-    negate = forms.NullBooleanField(required=False)
-    tag = TagFilterField(LBRoutingRule)
+    listener_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=all_of(Listener), required=False, label="Listener"
+    )
+    target_pool_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=all_of(Pool), required=False, label="Target pool"
+    )
+    action_type: forms.MultipleChoiceField = forms.MultipleChoiceField(
+        choices=LBRoutingActionTypeChoices, required=False
+    )
+    match_type: forms.MultipleChoiceField = forms.MultipleChoiceField(choices=LBRoutingMatchTypeChoices, required=False)
+    negate: forms.NullBooleanField = forms.NullBooleanField(required=False)
+    tag: TagFilterField = TagFilterField(LBRoutingRule)
 
 
 class LBAclForm(NetBoxModelForm):
-    listener = DynamicModelChoiceField(queryset=all_of(Listener))
+    listener: DynamicModelChoiceField = DynamicModelChoiceField(queryset=all_of(Listener))
 
     fieldsets = (
         FieldSet("listener", "order", name="ACL"),
@@ -83,15 +91,17 @@ class LBAclForm(NetBoxModelForm):
 
 class LBAclFilterForm(NetBoxModelFilterSetForm):
     model = LBAcl
-    listener_id = DynamicModelMultipleChoiceField(queryset=all_of(Listener), required=False, label="Listener")
-    match_type = forms.MultipleChoiceField(choices=LBRoutingMatchTypeChoices, required=False)
-    negate = forms.NullBooleanField(required=False)
-    tag = TagFilterField(LBAcl)
+    listener_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=all_of(Listener), required=False, label="Listener"
+    )
+    match_type: forms.MultipleChoiceField = forms.MultipleChoiceField(choices=LBRoutingMatchTypeChoices, required=False)
+    negate: forms.NullBooleanField = forms.NullBooleanField(required=False)
+    tag: TagFilterField = TagFilterField(LBAcl)
 
 
 class LBListenerCertificateForm(NetBoxModelForm):
-    listener = DynamicModelChoiceField(queryset=all_of(Listener))
-    certificate = DynamicModelChoiceField(queryset=all_of(PkiCertificate), required=False)
+    listener: DynamicModelChoiceField = DynamicModelChoiceField(queryset=all_of(Listener))
+    certificate: DynamicModelChoiceField = DynamicModelChoiceField(queryset=all_of(PkiCertificate), required=False)
 
     fieldsets = (
         FieldSet("listener", "order", name="Binding"),
@@ -105,18 +115,20 @@ class LBListenerCertificateForm(NetBoxModelForm):
 
 class LBListenerCertificateFilterForm(NetBoxModelFilterSetForm):
     model = LBListenerCertificate
-    listener_id = DynamicModelMultipleChoiceField(queryset=all_of(Listener), required=False, label="Listener")
-    certificate_id = DynamicModelMultipleChoiceField(
+    listener_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=all_of(Listener), required=False, label="Listener"
+    )
+    certificate_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
         queryset=all_of(PkiCertificate), required=False, label="Certificate"
     )
-    tag = TagFilterField(LBListenerCertificate)
+    tag: TagFilterField = TagFilterField(LBListenerCertificate)
 
 
 class LBMemberHAForm(NetBoxModelForm):
     # MemberAssignment.Meta upstream declares no ordering, so its list endpoint raises
     # QuerySetNotOrdered as soon as it is paginated — which is exactly what the dynamic select
     # does. Requesting an explicit ordering makes the picker work without patching the base plugin.
-    assignment = DynamicModelChoiceField(
+    assignment: DynamicModelChoiceField = DynamicModelChoiceField(
         queryset=all_of(MemberAssignment),
         query_params={"ordering": "id"},
         label="Member assignment",
@@ -142,7 +154,11 @@ class LBMemberHAForm(NetBoxModelForm):
 
 class LBMemberHAFilterForm(NetBoxModelFilterSetForm):
     model = LBMemberHA
-    pool_id = DynamicModelMultipleChoiceField(queryset=all_of(Pool), required=False, label="Pool")
-    member_id = DynamicModelMultipleChoiceField(queryset=all_of(Member), required=False, label="Member")
-    backup = forms.NullBooleanField(required=False)
-    tag = TagFilterField(LBMemberHA)
+    pool_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=all_of(Pool), required=False, label="Pool"
+    )
+    member_id: DynamicModelMultipleChoiceField = DynamicModelMultipleChoiceField(
+        queryset=all_of(Member), required=False, label="Member"
+    )
+    backup: forms.NullBooleanField = forms.NullBooleanField(required=False)
+    tag: TagFilterField = TagFilterField(LBMemberHA)

@@ -26,7 +26,7 @@ class NetBoxLoadBalancingACLConfig(PluginConfig):
     max_version = "4.6.99"
     required_plugins = ("netbox_load_balancing", "netbox_pki", "netbox_services")
 
-    def ready(self):
+    def ready(self) -> None:
         super().ready()
         # Compat shim: upstream netbox_load_balancing (≥1.3.6) ships assignment
         # models without Meta.ordering, so every paginated list endpoint 500s

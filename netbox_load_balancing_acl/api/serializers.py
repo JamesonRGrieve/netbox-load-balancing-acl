@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+from __future__ import annotations
+
 from netbox.api.fields import SerializedPKRelatedField
 from netbox.api.serializers import NetBoxModelSerializer
 from netbox_load_balancing.api.serializers import (
@@ -24,7 +26,7 @@ from ..models import (
 
 class LBAclSerializer(NetBoxModelSerializer):
     url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_load_balancing_acl-api:lbacl-detail")
-    listener = ListenerSerializer(nested=True)
+    listener: ListenerSerializer = ListenerSerializer(nested=True)
 
     class Meta:
         model = LBAcl
@@ -51,8 +53,8 @@ class LBRoutingRuleSerializer(NetBoxModelSerializer):
     url = serializers.HyperlinkedIdentityField(
         view_name="plugins-api:netbox_load_balancing_acl-api:lbroutingrule-detail"
     )
-    listener = ListenerSerializer(nested=True)
-    target_pool = PoolSerializer(nested=True, required=False, allow_null=True)
+    listener: ListenerSerializer = ListenerSerializer(nested=True)
+    target_pool: PoolSerializer = PoolSerializer(nested=True, required=False, allow_null=True)
 
     class Meta:
         model = LBRoutingRule
@@ -91,8 +93,8 @@ class LBListenerCertificateSerializer(NetBoxModelSerializer):
     url = serializers.HyperlinkedIdentityField(
         view_name="plugins-api:netbox_load_balancing_acl-api:lblistenercertificate-detail"
     )
-    listener = ListenerSerializer(nested=True)
-    certificate = PkiCertificateSerializer(nested=True, required=False, allow_null=True)
+    listener: ListenerSerializer = ListenerSerializer(nested=True)
+    certificate: PkiCertificateSerializer = PkiCertificateSerializer(nested=True, required=False, allow_null=True)
 
     class Meta:
         model = LBListenerCertificate
@@ -117,7 +119,7 @@ class LBMemberHASerializer(NetBoxModelSerializer):
     url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_load_balancing_acl-api:lbmemberha-detail")
     # The nested assignment carries both sides of the server line (member + assigned_object),
     # so no separate member/pool fields are needed to join this row to a backend.
-    assignment = MemberAssignmentSerializer(nested=True)
+    assignment: MemberAssignmentSerializer = MemberAssignmentSerializer(nested=True)
 
     class Meta:
         model = LBMemberHA
@@ -143,7 +145,7 @@ class LBHealthCheckTuningSerializer(NetBoxModelSerializer):
     url = serializers.HyperlinkedIdentityField(
         view_name="plugins-api:netbox_load_balancing_acl-api:lbhealthchecktuning-detail"
     )
-    monitor = HealthMonitorSerializer(nested=True)
+    monitor: HealthMonitorSerializer = HealthMonitorSerializer(nested=True)
 
     class Meta:
         model = LBHealthCheckTuning
@@ -169,7 +171,7 @@ class LBBackendTuningSerializer(NetBoxModelSerializer):
     url = serializers.HyperlinkedIdentityField(
         view_name="plugins-api:netbox_load_balancing_acl-api:lbbackendtuning-detail"
     )
-    pool = PoolSerializer(nested=True)
+    pool: PoolSerializer = PoolSerializer(nested=True)
 
     class Meta:
         model = LBBackendTuning
@@ -199,7 +201,7 @@ class LBFrontendTuningSerializer(NetBoxModelSerializer):
     url = serializers.HyperlinkedIdentityField(
         view_name="plugins-api:netbox_load_balancing_acl-api:lbfrontendtuning-detail"
     )
-    listener = ListenerSerializer(nested=True)
+    listener: ListenerSerializer = ListenerSerializer(nested=True)
     client_auth_cas = SerializedPKRelatedField(
         queryset=PkiCertificateAuthority.objects.all(),
         serializer=PkiCertificateAuthoritySerializer,

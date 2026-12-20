@@ -66,7 +66,7 @@ class LBRoutingRuleSetPathAPITest(_CRUD):
     bulk_update_data: ClassVar[Any] = {"set_path": "/moved"}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         existing = [_listener(f"sp{i}") for i in range(3)]
         LBRoutingRule.objects.bulk_create(
             [
@@ -111,7 +111,7 @@ class LBRoutingRuleSetPathAPITest(_CRUD):
             },
         ]
 
-    def test_pre_0015_root_row_reads_with_defaults(self):
+    def test_pre_0015_root_row_reads_with_defaults(self) -> None:
         self.add_permissions("netbox_load_balancing_acl.view_lbroutingrule")
         stub = LBRoutingRule.objects.get(pattern="stub0.example")
         data = self.client.get(self._get_detail_url(stub), **self.header).json()
@@ -134,7 +134,7 @@ class LBRoutingRuleAPITest(_CRUD):
     bulk_update_data: ClassVar[Any] = {"negate": True}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         pool = Pool.objects.create(name="api-pool")
         existing = [_listener(f"ex{i}") for i in range(3)]
         LBRoutingRule.objects.bulk_create(
@@ -196,7 +196,7 @@ class LBAclAPITest(_CRUD):
     bulk_update_data: ClassVar[Any] = {"negate": True}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         existing = [_listener(f"acl-ex{i}") for i in range(3)]
         LBAcl.objects.bulk_create(
             [
@@ -238,7 +238,7 @@ class LBMemberHAAPITest(_CRUD):
     bulk_update_data: ClassVar[Any] = {"backup": False}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         pool = Pool.objects.create(name="ha-api-pool")
         LBMemberHA.objects.bulk_create(
             [LBMemberHA(assignment=_assignment(pool, f"ex{i}", f"198.18.0.{i + 1}/24")) for i in range(3)]
@@ -261,7 +261,7 @@ class LBFrontendTuningAPITest(_CRUD):
     bulk_update_data: ClassVar[Any] = {"custom_options": "option redispatch"}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cas = [
             PkiCertificateAuthority.objects.create(name=f"ca{i}", ca_type="external", trust_refid=f"6a9ac549cc8d{i}")
             for i in range(2)

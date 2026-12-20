@@ -7,6 +7,8 @@ frontend VIP at ``virtual-pools``). Non-routing actions (request/response header
 scheme redirects) carry no ACL/pool — modeling them natively lets an adopted frontend
 reproduce its whole action array at 0-diff instead of dropping the non-routing actions."""
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING, ClassVar
 
 from django.contrib.postgres.fields import ArrayField
@@ -32,7 +34,7 @@ EDGE_REQUEST_TIMEOUT_SECONDS = CLOUDFLARE_ORIGIN_TIMEOUT_SECONDS + 1
 # A lower-case DNS hostname (RFC 1123 labels, at least two of them): what an HAProxy `hdr(host)`
 # match compares against.
 HOSTNAME_MAX_LENGTH = 253
-hostname_validator = RegexValidator(
+hostname_validator: RegexValidator = RegexValidator(
     r"^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$",
     "Enter a lower-case hostname, e.g. canary.example.com.",
 )
@@ -47,8 +49,10 @@ class LBRoutingRule(NetBoxModel):
         related_name="routing_rules",
         help_text="The listener (frontend) this action lives on.",
     )
-    order = models.PositiveIntegerField(default=100, help_text="Evaluation order; lower is matched first.")
-    action_type = models.CharField(
+    order: models.PositiveIntegerField[int] = models.PositiveIntegerField(
+        default=100, help_text="Evaluation order; lower is matched first."
+    )
+    action_type: models.CharField[str] = models.CharField(
         max_length=32,
         choices=LBRoutingActionTypeChoices,
         default=LBRoutingActionTypeChoices.USE_BACKEND,
@@ -56,20 +60,22 @@ class LBRoutingRule(NetBoxModel):
     )
 
     # ── use_backend: the inline match condition (HAProxy ACL) + target pool ──
-    acl_name = models.CharField(
+    acl_name: models.CharField[str] = models.CharField(
         max_length=64,
         blank=True,
         help_text="The HAProxy ACL name (use_backend). Stored verbatim — pfSense names "
         "are historical (e.g. acl_mail, proxmox_acl) and must round-trip exactly.",
     )
-    match_type = models.CharField(max_length=16, choices=LBRoutingMatchTypeChoices, blank=True)
-    pattern = models.CharField(
+    match_type: models.CharField[str] = models.CharField(max_length=16, choices=LBRoutingMatchTypeChoices, blank=True)
+    pattern: models.CharField[str] = models.CharField(
         max_length=255,
         blank=True,
         help_text="Match value, e.g. mail. (host_starts_with) or erp.zephyrex.ca (host).",
     )
-    case_sensitive = models.BooleanField(default=False, help_text="ACL case sensitivity (HAProxy casesensitive).")
-    negate = models.BooleanField(
+    case_sensitive: models.BooleanField[bool] = models.BooleanField(
+        default=False, help_text="ACL case sensitivity (HAProxy casesensitive)."
+    )
+    negate: models.BooleanField[bool] = models.BooleanField(
         default=False,
         help_text="Invert the match (matches when the pattern does NOT apply).",
     )
@@ -86,31 +92,35 @@ class LBRoutingRule(NetBoxModel):
     )
 
     # ── set-header (request/response): header name + value ──
-    header_name = models.CharField(max_length=128, blank=True, help_text="Header name for a set-header action.")
-    header_value = models.CharField(max_length=255, blank=True, help_text="Header value (HAProxy fmt) for set-header.")
+    header_name: models.CharField[str] = models.CharField(
+        max_length=128, blank=True, help_text="Header name for a set-header action."
+    )
+    header_value: models.CharField[str] = models.CharField(
+        max_length=255, blank=True, help_text="Header value (HAProxy fmt) for set-header."
+    )
 
     # ── redirect: the HAProxy redirect rule ──
-    redirect_rule = models.CharField(
+    redirect_rule: models.CharField[str] = models.CharField(
         max_length=255,
         blank=True,
         help_text='HAProxy redirect rule for a redirect action, e.g. "scheme https code 301".',
     )
 
     # ── set-path: transparently rewrite the request URI path ──
-    set_path = models.CharField(
+    set_path: models.CharField[str] = models.CharField(
         max_length=255,
         blank=True,
         help_text='Target request path for a set-path action, e.g. "/zephyrex-ca-home". '
         "Transparently rewrites the URI path (no browser redirect); pair with a match "
         "(match_type/pattern) so only the intended host is rewritten.",
     )
-    path_scope = models.CharField(
+    path_scope: models.CharField[str] = models.CharField(
         max_length=8,
         choices=LBRoutingPathScopeChoices,
         default=LBRoutingPathScopeChoices.ROOT,
         help_text="Which paths a set-path action rewrites: root (only /) or all (set_path must carry %[path]).",
     )
-    exclude_paths = ArrayField(
+    exclude_paths: ArrayField[list[str]] = ArrayField(
         models.CharField(max_length=128),
         default=list,
         blank=True,
@@ -118,18 +128,18 @@ class LBRoutingRule(NetBoxModel):
     )
 
     # ── http-request return: the edge answers itself (status, content type, body) ──
-    return_status = models.PositiveSmallIntegerField(
+    return_status: models.PositiveSmallIntegerField[int] = models.PositiveSmallIntegerField(
         default=200, help_text="HTTP status of an http-request return action."
     )
-    return_content_type = models.CharField(
+    return_content_type: models.CharField[str] = models.CharField(
         max_length=128, blank=True, help_text='Content-Type of an http-request return action, e.g. "text/plain".'
     )
-    return_body = models.TextField(
+    return_body: models.TextField[str] = models.TextField(
         blank=True,
         help_text="Body of an http-request return action (e.g. an MTA-STS policy). Rendered as one quoted "
         "HAProxy string: newlines become \\n, so keep it small.",
     )
-    match_path = models.CharField(
+    match_path: models.CharField[str] = models.CharField(
         max_length=128,
         blank=True,
         help_text="Path prefix a return or use_backend action also requires (HAProxy path_beg, ANDed with the "
@@ -246,17 +256,19 @@ class LBAcl(NetBoxModel):
         related_name="acls",
         help_text="The listener (frontend) this ACL lives on.",
     )
-    order = models.PositiveIntegerField(
+    order: models.PositiveIntegerField[int] = models.PositiveIntegerField(
         default=100, help_text="Position in the frontend's ha_acls array (the device id)."
     )
-    name = models.CharField(
+    name: models.CharField[str] = models.CharField(
         max_length=64,
         help_text="HAProxy ACL name (NOT unique — duplicates OR their conditions).",
     )
-    match_type = models.CharField(max_length=16, choices=LBRoutingMatchTypeChoices)
-    pattern = models.CharField(max_length=255, help_text="Match value (host/SNI/path).")
-    case_sensitive = models.BooleanField(default=False)
-    negate = models.BooleanField(default=False, help_text="Invert the match (HAProxy `not`).")
+    match_type: models.CharField[str] = models.CharField(max_length=16, choices=LBRoutingMatchTypeChoices)
+    pattern: models.CharField[str] = models.CharField(max_length=255, help_text="Match value (host/SNI/path).")
+    case_sensitive: models.BooleanField[bool] = models.BooleanField(default=False)
+    negate: models.BooleanField[bool] = models.BooleanField(
+        default=False, help_text="Invert the match (HAProxy `not`)."
+    )
 
     class Meta:
         ordering: ClassVar[list[str]] = ["listener", "order"]
@@ -293,16 +305,16 @@ class LBListenerCertificate(NetBoxModel):
         related_name="certificates",
         help_text="The listener (frontend) this certificate is bound to.",
     )
-    order = models.PositiveIntegerField(
+    order: models.PositiveIntegerField[int] = models.PositiveIntegerField(
         default=100,
         help_text="Position in the frontend's ha_certificates / ssl_certificates array.",
     )
-    ssl_certificate = models.CharField(
+    ssl_certificate: models.CharField[str] = models.CharField(
         max_length=64,
         help_text="Device cert-store refid (pfSense/OPNsense-assigned, opaque). An "
         "ACME-issued cert's refid is recorded here to bind it onto the frontend.",
     )
-    description = models.CharField(
+    description: models.CharField[str] = models.CharField(
         max_length=200,
         blank=True,
         help_text="Human note — e.g. the FQDN this cert covers (not sent to the device).",
@@ -356,12 +368,12 @@ class LBMemberHA(NetBoxModel):
         related_name="ha",
         help_text="The pool↔member assignment (the HAProxy server line) this role applies to.",
     )
-    backup = models.BooleanField(
+    backup: models.BooleanField[bool] = models.BooleanField(
         default=True,
         help_text="Serve only when every non-backup member of the pool is down (HAProxy "
         "`backup`). A member with no LBMemberHA row is active.",
     )
-    ssl_client_cert = models.CharField(
+    ssl_client_cert: models.CharField[str] = models.CharField(
         max_length=200,
         blank=True,
         default="",
@@ -370,13 +382,13 @@ class LBMemberHA(NetBoxModel):
         "Receiver Authenticated-Origin-Pull failover forward, CLOUDFLARE_LB.md §2133). "
         "Blank = present no client cert (unchanged behaviour).",
     )
-    ssl_verify = models.BooleanField(
+    ssl_verify: models.BooleanField[bool] = models.BooleanField(
         default=True,
         help_text="Verify the backend server's TLS certificate (HAProxy `verify required` vs "
         "`verify none`). Only consulted when this server presents a client cert / is ssl; "
         "the device emits it alongside sslClientCertificate.",
     )
-    member_port = models.PositiveIntegerField(
+    member_port: models.PositiveIntegerField[int | None] = models.PositiveIntegerField(
         null=True,
         blank=True,
         validators=[MinValueValidator(1), MaxValueValidator(65535)],
@@ -387,7 +399,7 @@ class LBMemberHA(NetBoxModel):
         ":80 but the house-edge backup must reach the mTLS Receiver on :443. Null = use the pool's "
         "member_port (unchanged behaviour).",
     )
-    description = models.CharField(
+    description: models.CharField[str] = models.CharField(
         max_length=200,
         blank=True,
         help_text="Human note — e.g. what this standby is a mirror of (not sent to the device).",
@@ -435,26 +447,26 @@ class LBHealthCheckTuning(NetBoxModel):
         related_name="tuning",
         help_text="The health monitor this tuning applies to.",
     )
-    fall = models.PositiveIntegerField(
+    fall: models.PositiveIntegerField[int] = models.PositiveIntegerField(
         default=3,
         help_text="Consecutive failed checks to mark server DOWN (HAProxy `fall`).",
     )
-    rise = models.PositiveIntegerField(
+    rise: models.PositiveIntegerField[int] = models.PositiveIntegerField(
         default=2,
         help_text="Consecutive successful checks to mark server UP (HAProxy `rise`).",
     )
-    fast_interval = models.PositiveIntegerField(
+    fast_interval: models.PositiveIntegerField[int | None] = models.PositiveIntegerField(
         null=True,
         blank=True,
         help_text="Check interval (ms) during transitional state (HAProxy `fastinter`). "
         "Null = use the normal interval.",
     )
-    down_interval = models.PositiveIntegerField(
+    down_interval: models.PositiveIntegerField[int | None] = models.PositiveIntegerField(
         null=True,
         blank=True,
         help_text="Check interval (ms) while server is DOWN (HAProxy `downinter`). Null = use the normal interval.",
     )
-    http_method = models.CharField(
+    http_method: models.CharField[str] = models.CharField(
         max_length=16,
         blank=True,
         default="",
@@ -488,49 +500,49 @@ class LBBackendTuning(NetBoxModel):
         related_name="tuning",
         help_text="The pool (backend) this tuning applies to.",
     )
-    retries = models.PositiveIntegerField(
+    retries: models.PositiveIntegerField[int] = models.PositiveIntegerField(
         default=3,
         help_text="Number of retries on connection failure (HAProxy `retries`).",
     )
-    redispatch = models.BooleanField(
+    redispatch: models.BooleanField[bool] = models.BooleanField(
         default=False,
         help_text="Re-dispatch failed request to another server (HAProxy `option redispatch`).",
     )
-    retry_on = models.CharField(
+    retry_on: models.CharField[str] = models.CharField(
         max_length=255,
         blank=True,
         default="",
         help_text="Conditions to retry on (HAProxy `retry-on`), e.g. "
         "'conn-failure empty-response response-timeout 0rtt-rejected'.",
     )
-    log_health_checks = models.BooleanField(
+    log_health_checks: models.BooleanField[bool] = models.BooleanField(
         default=False,
         help_text="Log every health-check state transition (HAProxy `option log-health-checks`).",
     )
-    http_check_path = models.CharField(
+    http_check_path: models.CharField[str] = models.CharField(
         max_length=255,
         blank=True,
         default="/",
         help_text="URI path for HTTP health checks (HAProxy `http-check send uri`).",
     )
-    http_check_method = models.CharField(
+    http_check_method: models.CharField[str] = models.CharField(
         max_length=16,
         blank=True,
         default="",
         help_text="HTTP method for backend health checks (GET, HEAD, OPTIONS). Empty = platform default.",
     )
-    custom_options = models.TextField(
+    custom_options: models.TextField[str] = models.TextField(
         blank=True,
         default="",
         help_text="Raw HAProxy config lines injected into the backend (pass-thru). "
         "One line per option, e.g. 'default-server inter 5000 fall 5 rise 1'.",
     )
-    fallback_nocheck = models.BooleanField(
+    fallback_nocheck: models.BooleanField[bool] = models.BooleanField(
         default=False,
         help_text="Auto-generate a no-health-check clone backend + nbsrv() frontend ACL "
         "so traffic is attempted even when all servers are down (never 503).",
     )
-    timeout_server = models.PositiveIntegerField(
+    timeout_server: models.PositiveIntegerField[int] = models.PositiveIntegerField(
         default=EDGE_REQUEST_TIMEOUT_SECONDS,
         validators=[MinValueValidator(EDGE_REQUEST_TIMEOUT_SECONDS)],
         help_text="Seconds to wait for a backend response (HAProxy `timeout server`). Must exceed "
@@ -563,7 +575,7 @@ class LBFrontendTuning(NetBoxModel):
         related_name="tuning",
         help_text="The listener (frontend) this tuning applies to.",
     )
-    custom_options = models.TextField(
+    custom_options: models.TextField[str] = models.TextField(
         blank=True,
         default="",
         help_text="Raw HAProxy config lines injected into the frontend (pass-thru). One line per option.",
@@ -576,20 +588,20 @@ class LBFrontendTuning(NetBoxModel):
         "device by each CA's trust_refid. Empty = the frontend's CA list stays live-managed. "
         "The verification policy is client_auth_verify.",
     )
-    timeout_client = models.PositiveIntegerField(
+    timeout_client: models.PositiveIntegerField[int] = models.PositiveIntegerField(
         default=EDGE_REQUEST_TIMEOUT_SECONDS,
         validators=[MinValueValidator(EDGE_REQUEST_TIMEOUT_SECONDS)],
         help_text="Seconds a client connection may stay inactive (HAProxy `timeout client`). Must "
         "exceed Cloudflare's fixed origin timeout so the edge never cuts a request first.",
     )
-    client_cert_exempt_hosts = ArrayField(
+    client_cert_exempt_hosts: ArrayField[list[str]] = ArrayField(
         models.CharField(max_length=HOSTNAME_MAX_LENGTH, validators=[hostname_validator]),
         default=list,
         blank=True,
         help_text="Hosts the frontend lets through without a client certificate where it enforces "
         "one at the HTTP layer (e.g. a health-check host a CDN monitor probes). Empty = no exemption.",
     )
-    client_auth_verify = models.CharField(
+    client_auth_verify: models.CharField[str] = models.CharField(
         max_length=8,
         choices=LBClientAuthVerifyChoices,
         blank=True,
