@@ -52,6 +52,7 @@ class LBRoutingRule(NetBoxModel):
         related_name="routing_rules",
         help_text="The listener (frontend) this action lives on.",
     )
+    listener_id: int
     order: models.PositiveIntegerField[int] = models.PositiveIntegerField(
         default=100, help_text="Evaluation order; lower is matched first."
     )
