@@ -48,21 +48,21 @@ from netbox_load_balancing_acl.models import (
 )
 
 
-def make_listener(name="fe"):
+def make_listener(name: str = "fe") -> Listener:
     service = manager(LBService).create(name=f"svc-{name}", reference=f"ref-{name}")
     return manager(Listener).create(name=name, service=service, port=443)
 
 
-def make_pool(name="pool"):
+def make_pool(name: str = "pool") -> Pool:
     return manager(Pool).create(name=name)
 
 
-def make_member(name, address):
+def make_member(name: str, address: str) -> Member:
     ip = manager(IPAddress).create(address=address)
     return manager(Member).create(name=name, reference=f"ref-{name}", ip_address=ip)
 
 
-def make_assignment(target, member):
+def make_assignment(target: Pool | Listener, member: Member) -> MemberAssignment:
     return manager(MemberAssignment).create(
         assigned_object_type=manager(ContentType).get_for_model(target),
         assigned_object_id=target.pk,
@@ -223,7 +223,7 @@ class LBRoutingRuleModelTest(TestCase):
         r.save()
         self.assertIn("return 200 if host mta-sts.example.com", str(r))
 
-    def _return_rule(self, **kw):
+    def _return_rule(self, **kw: Any) -> LBRoutingRule:
         return LBRoutingRule(
             listener=self.listener,
             action_type=LBRoutingActionTypeChoices.RETURN_REQUEST,
@@ -284,7 +284,7 @@ class LBRoutingRuleModelTest(TestCase):
                 match_path="linphone/",
             ).clean()
 
-    def _set_path_rule(self, **kw):
+    def _set_path_rule(self, **kw: Any) -> LBRoutingRule:
         return LBRoutingRule(
             listener=self.listener,
             action_type=LBRoutingActionTypeChoices.SET_PATH_REQUEST,

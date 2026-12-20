@@ -23,12 +23,12 @@ from utilities.testing import APIViewTestCases
 from netbox_load_balancing_acl.models import LBAcl, LBFrontendTuning, LBMemberHA, LBRoutingRule
 
 
-def _listener(name):
+def _listener(name: str) -> Listener:
     service = LBService.objects.create(name=f"svc-{name}", reference=f"ref-{name}")
     return Listener.objects.create(name=name, service=service, port=443)
 
 
-def _assignment(pool, name, address):
+def _assignment(pool: Pool, name: str, address: str) -> MemberAssignment:
     ip = IPAddress.objects.create(address=address)
     member = Member.objects.create(name=name, reference=f"ref-{name}", ip_address=ip)
     return MemberAssignment.objects.create(

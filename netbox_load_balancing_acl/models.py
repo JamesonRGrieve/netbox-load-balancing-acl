@@ -219,10 +219,10 @@ class LBRoutingRule(NetBoxModel):
     def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_load_balancing_acl:lbroutingrule", args=[self.pk])
 
-    def get_match_type_color(self):
+    def get_match_type_color(self) -> str | None:
         return LBRoutingMatchTypeChoices.colors.get(self.match_type)
 
-    def get_action_type_color(self):
+    def get_action_type_color(self) -> str | None:
         return LBRoutingActionTypeChoices.colors.get(self.action_type)
 
 
@@ -267,7 +267,7 @@ class LBAcl(NetBoxModel):
     def get_absolute_url(self) -> str:
         return reverse("plugins:netbox_load_balancing_acl:lbacl", args=[self.pk])
 
-    def get_match_type_color(self):
+    def get_match_type_color(self) -> str | None:
         return LBRoutingMatchTypeChoices.colors.get(self.match_type)
 
 

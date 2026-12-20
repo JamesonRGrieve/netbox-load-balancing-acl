@@ -25,12 +25,12 @@ from netbox_load_balancing_acl.filtersets import (
 from netbox_load_balancing_acl.models import LBFrontendTuning, LBMemberHA, LBRoutingRule
 
 
-def _listener(name):
+def _listener(name: str) -> Listener:
     service = manager(LBService).create(name=f"svc-{name}", reference=f"ref-{name}")
     return manager(Listener).create(name=name, service=service, port=443)
 
 
-def _assignment(pool, name, address):
+def _assignment(pool: Pool, name: str, address: str) -> MemberAssignment:
     ip = manager(IPAddress).create(address=address)
     member = manager(Member).create(name=name, reference=f"ref-{name}", ip_address=ip)
     return manager(MemberAssignment).create(
