@@ -10,7 +10,15 @@ from django.test import TestCase
 from django.urls import reverse
 from netbox_services.orm import manager
 
-from netbox_load_balancing_acl.models import LBAcl, LBListenerCertificate, LBMemberHA, LBRoutingRule
+from netbox_load_balancing_acl.models import (
+    LBAcl,
+    LBBackendTuning,
+    LBFrontendTuning,
+    LBHealthCheckTuning,
+    LBListenerCertificate,
+    LBMemberHA,
+    LBRoutingRule,
+)
 
 
 class LoadBalancingACLViewsTest(TestCase):
@@ -40,11 +48,17 @@ class LoadBalancingACLViewsTest(TestCase):
         cert = manager(LBListenerCertificate).create(listener=listener, order=0, ssl_certificate="refid-view")
         ha = manager(LBMemberHA).create(assignment=assign)
 
+        monitor = manager(lb_mod.HealthMonitor).create(name="view-monitor")
+
         cls.objects = {
             "lbacl": acl,
             "lbroutingrule": rule,
             "lblistenercertificate": cert,
             "lbmemberha": ha,
+            # A pool and a listener each get their tuning row when they are created (signals.py).
+            "lbfrontendtuning": manager(LBFrontendTuning).get(listener=listener),
+            "lbbackendtuning": manager(LBBackendTuning).get(pool=pool),
+            "lbhealthchecktuning": manager(LBHealthCheckTuning).create(monitor=monitor),
         }
 
     def setUp(self) -> None:
@@ -63,3 +77,42 @@ class LoadBalancingACLViewsTest(TestCase):
                     resp = self.client.get(reverse(route, kwargs=kwargs))
                     expected = (200, 302) if route.endswith("_delete") else (200,)
                     self.assertIn(resp.status_code, expected)
+
+    def test_tuning_links_open_their_page(self) -> None:
+        for name in ("lbfrontendtuning", "lbbackendtuning", "lbhealthchecktuning"):
+            with self.subTest(model=name):
+                obj = self.objects[name]
+                self.assertEqual(self.client.get(obj.get_absolute_url()).status_code, 200)
+                listing = self.client.get(reverse(f"plugins:netbox_load_balancing_acl:{name}_list"))
+                self.assertContains(listing, obj.get_absolute_url())
+
+    def test_tuning_edits_are_saved(self) -> None:
+        frontend, backend = self.objects["lbfrontendtuning"], self.objects["lbbackendtuning"]
+        health = self.objects["lbhealthchecktuning"]
+        timeout = backend.timeout_server
+        cases: tuple[tuple[str, dict[str, Any], str, Any], ...] = (
+            (
+                "lbfrontendtuning",
+                {
+                    "listener": frontend.listener_id,
+                    "timeout_client": timeout + 5,
+                    "client_cert_exempt_hosts": "health.example.com",
+                },
+                "client_cert_exempt_hosts",
+                ["health.example.com"],
+            ),
+            (
+                "lbbackendtuning",
+                {"pool": backend.pool_id, "retries": 5, "timeout_server": timeout, "http_check_path": "/up"},
+                "retries",
+                5,
+            ),
+            ("lbhealthchecktuning", {"monitor": health.monitor_id, "fall": 4, "rise": 1}, "fall", 4),
+        )
+        for name, data, field, expected in cases:
+            with self.subTest(model=name):
+                obj = self.objects[name]
+                url = reverse(f"plugins:netbox_load_balancing_acl:{name}_edit", kwargs={"pk": obj.pk})
+                self.assertRedirects(self.client.post(url, data), obj.get_absolute_url())
+                obj.refresh_from_db()
+                self.assertEqual(getattr(obj, field), expected)

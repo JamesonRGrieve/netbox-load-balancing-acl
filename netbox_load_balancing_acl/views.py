@@ -110,3 +110,78 @@ class LBMemberHADeleteView(generic.ObjectDeleteView):
 class LBMemberHABulkDeleteView(generic.BulkDeleteView):
     queryset: QuerySet[models.LBMemberHA] = models.LBMemberHA.objects.all()
     table = tables.LBMemberHATable
+
+
+class LBFrontendTuningView(GenericDetailView):
+    queryset: QuerySet[models.LBFrontendTuning] = models.LBFrontendTuning.objects.all()
+
+
+class LBFrontendTuningListView(generic.ObjectListView):
+    queryset: QuerySet[models.LBFrontendTuning] = models.LBFrontendTuning.objects.all()
+    table = tables.LBFrontendTuningTable
+    filterset = filtersets.LBFrontendTuningFilterSet
+    filterset_form = forms.LBFrontendTuningFilterForm
+
+
+class LBFrontendTuningEditView(generic.ObjectEditView):
+    queryset: QuerySet[models.LBFrontendTuning] = models.LBFrontendTuning.objects.all()
+    form = forms.LBFrontendTuningForm
+
+
+class LBFrontendTuningDeleteView(generic.ObjectDeleteView):
+    queryset: QuerySet[models.LBFrontendTuning] = models.LBFrontendTuning.objects.all()
+
+
+class LBFrontendTuningBulkDeleteView(generic.BulkDeleteView):
+    queryset: QuerySet[models.LBFrontendTuning] = models.LBFrontendTuning.objects.all()
+    table = tables.LBFrontendTuningTable
+
+
+class LBBackendTuningView(GenericDetailView):
+    queryset: QuerySet[models.LBBackendTuning] = models.LBBackendTuning.objects.all()
+
+
+class LBBackendTuningListView(generic.ObjectListView):
+    queryset: QuerySet[models.LBBackendTuning] = models.LBBackendTuning.objects.all()
+    table = tables.LBBackendTuningTable
+    filterset = filtersets.LBBackendTuningFilterSet
+    filterset_form = forms.LBBackendTuningFilterForm
+
+
+class LBBackendTuningEditView(generic.ObjectEditView):
+    queryset: QuerySet[models.LBBackendTuning] = models.LBBackendTuning.objects.all()
+    form = forms.LBBackendTuningForm
+
+
+class LBBackendTuningDeleteView(generic.ObjectDeleteView):
+    queryset: QuerySet[models.LBBackendTuning] = models.LBBackendTuning.objects.all()
+
+
+class LBBackendTuningBulkDeleteView(generic.BulkDeleteView):
+    queryset: QuerySet[models.LBBackendTuning] = models.LBBackendTuning.objects.all()
+    table = tables.LBBackendTuningTable
+
+
+class LBHealthCheckTuningView(GenericDetailView):
+    queryset: QuerySet[models.LBHealthCheckTuning] = models.LBHealthCheckTuning.objects.all()
+
+
+class LBHealthCheckTuningListView(generic.ObjectListView):
+    queryset: QuerySet[models.LBHealthCheckTuning] = models.LBHealthCheckTuning.objects.all()
+    table = tables.LBHealthCheckTuningTable
+    filterset = filtersets.LBHealthCheckTuningFilterSet
+    filterset_form = forms.LBHealthCheckTuningFilterForm
+
+
+class LBHealthCheckTuningEditView(generic.ObjectEditView):
+    queryset: QuerySet[models.LBHealthCheckTuning] = models.LBHealthCheckTuning.objects.all()
+    form = forms.LBHealthCheckTuningForm
+
+
+class LBHealthCheckTuningDeleteView(generic.ObjectDeleteView):
+    queryset: QuerySet[models.LBHealthCheckTuning] = models.LBHealthCheckTuning.objects.all()
+
+
+class LBHealthCheckTuningBulkDeleteView(generic.BulkDeleteView):
+    queryset: QuerySet[models.LBHealthCheckTuning] = models.LBHealthCheckTuning.objects.all()
+    table = tables.LBHealthCheckTuningTable

@@ -111,4 +111,77 @@ urlpatterns: list[URLPattern] = [
         name="lbmemberha_journal",
         kwargs={"model": models.LBMemberHA},
     ),
+    # frontend-tuning
+    path("frontend-tuning/", views.LBFrontendTuningListView.as_view(), name="lbfrontendtuning_list"),
+    path("frontend-tuning/add/", views.LBFrontendTuningEditView.as_view(), name="lbfrontendtuning_add"),
+    path(
+        "frontend-tuning/delete/", views.LBFrontendTuningBulkDeleteView.as_view(), name="lbfrontendtuning_bulk_delete"
+    ),
+    path("frontend-tuning/<int:pk>/", views.LBFrontendTuningView.as_view(), name="lbfrontendtuning"),
+    path("frontend-tuning/<int:pk>/edit/", views.LBFrontendTuningEditView.as_view(), name="lbfrontendtuning_edit"),
+    path(
+        "frontend-tuning/<int:pk>/delete/", views.LBFrontendTuningDeleteView.as_view(), name="lbfrontendtuning_delete"
+    ),
+    path(
+        "frontend-tuning/<int:pk>/changelog/",
+        ObjectChangeLogView.as_view(),
+        name="lbfrontendtuning_changelog",
+        kwargs={"model": models.LBFrontendTuning},
+    ),
+    path(
+        "frontend-tuning/<int:pk>/journal/",
+        ObjectJournalView.as_view(),
+        name="lbfrontendtuning_journal",
+        kwargs={"model": models.LBFrontendTuning},
+    ),
+    # backend-tuning
+    path("backend-tuning/", views.LBBackendTuningListView.as_view(), name="lbbackendtuning_list"),
+    path("backend-tuning/add/", views.LBBackendTuningEditView.as_view(), name="lbbackendtuning_add"),
+    path("backend-tuning/delete/", views.LBBackendTuningBulkDeleteView.as_view(), name="lbbackendtuning_bulk_delete"),
+    path("backend-tuning/<int:pk>/", views.LBBackendTuningView.as_view(), name="lbbackendtuning"),
+    path("backend-tuning/<int:pk>/edit/", views.LBBackendTuningEditView.as_view(), name="lbbackendtuning_edit"),
+    path("backend-tuning/<int:pk>/delete/", views.LBBackendTuningDeleteView.as_view(), name="lbbackendtuning_delete"),
+    path(
+        "backend-tuning/<int:pk>/changelog/",
+        ObjectChangeLogView.as_view(),
+        name="lbbackendtuning_changelog",
+        kwargs={"model": models.LBBackendTuning},
+    ),
+    path(
+        "backend-tuning/<int:pk>/journal/",
+        ObjectJournalView.as_view(),
+        name="lbbackendtuning_journal",
+        kwargs={"model": models.LBBackendTuning},
+    ),
+    # health-check-tuning
+    path("health-check-tuning/", views.LBHealthCheckTuningListView.as_view(), name="lbhealthchecktuning_list"),
+    path("health-check-tuning/add/", views.LBHealthCheckTuningEditView.as_view(), name="lbhealthchecktuning_add"),
+    path(
+        "health-check-tuning/delete/",
+        views.LBHealthCheckTuningBulkDeleteView.as_view(),
+        name="lbhealthchecktuning_bulk_delete",
+    ),
+    path("health-check-tuning/<int:pk>/", views.LBHealthCheckTuningView.as_view(), name="lbhealthchecktuning"),
+    path(
+        "health-check-tuning/<int:pk>/edit/",
+        views.LBHealthCheckTuningEditView.as_view(),
+        name="lbhealthchecktuning_edit",
+    ),
+    path(
+        "health-check-tuning/<int:pk>/delete/",
+        views.LBHealthCheckTuningDeleteView.as_view(),
+        name="lbhealthchecktuning_delete",
+    ),
+    path(
+        "health-check-tuning/<int:pk>/changelog/",
+        ObjectChangeLogView.as_view(),
+        name="lbhealthchecktuning_changelog",
+        kwargs={"model": models.LBHealthCheckTuning},
+    ),
+    path(
+        "health-check-tuning/<int:pk>/journal/",
+        ObjectJournalView.as_view(),
+        name="lbhealthchecktuning_journal",
+        kwargs={"model": models.LBHealthCheckTuning},
+    ),
 ]

@@ -7,7 +7,15 @@ from typing import TYPE_CHECKING
 import django_tables2 as tables
 from netbox.tables import NetBoxTable, columns
 
-from .models import LBAcl, LBListenerCertificate, LBMemberHA, LBRoutingRule
+from .models import (
+    LBAcl,
+    LBBackendTuning,
+    LBFrontendTuning,
+    LBHealthCheckTuning,
+    LBListenerCertificate,
+    LBMemberHA,
+    LBRoutingRule,
+)
 
 if TYPE_CHECKING:
     from django.db.models import Model
@@ -132,3 +140,80 @@ class LBMemberHATable(NetBoxTable):
             "last_updated",
         )
         default_columns: Sequence[str] = ("pool", "member", "backup", "description")
+
+
+class LBFrontendTuningTable(NetBoxTable):
+    listener: tables.Column = tables.Column(linkify=True)
+    client_auth_verify: columns.ChoiceFieldColumn = columns.ChoiceFieldColumn()
+    client_cert_exempt_hosts: columns.ArrayColumn = columns.ArrayColumn(empty_values=NO_ITEMS)
+    tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_load_balancing_acl:lbfrontendtuning_list")
+
+    class Meta(NetBoxTable.Meta):
+        model: type[Model] = LBFrontendTuning
+        fields: Sequence[str] = (
+            "pk",
+            "id",
+            "listener",
+            "timeout_client",
+            "client_auth_verify",
+            "client_cert_exempt_hosts",
+            "tags",
+            "created",
+            "last_updated",
+        )
+        default_columns: Sequence[str] = (
+            "listener",
+            "timeout_client",
+            "client_auth_verify",
+            "client_cert_exempt_hosts",
+        )
+
+
+class LBBackendTuningTable(NetBoxTable):
+    pool: tables.Column = tables.Column(linkify=True)
+    redispatch: columns.BooleanColumn = columns.BooleanColumn()
+    log_health_checks: columns.BooleanColumn = columns.BooleanColumn()
+    fallback_nocheck: columns.BooleanColumn = columns.BooleanColumn()
+    tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_load_balancing_acl:lbbackendtuning_list")
+
+    class Meta(NetBoxTable.Meta):
+        model: type[Model] = LBBackendTuning
+        fields: Sequence[str] = (
+            "pk",
+            "id",
+            "pool",
+            "retries",
+            "redispatch",
+            "retry_on",
+            "log_health_checks",
+            "http_check_path",
+            "http_check_method",
+            "fallback_nocheck",
+            "timeout_server",
+            "tags",
+            "created",
+            "last_updated",
+        )
+        default_columns: Sequence[str] = ("pool", "retries", "redispatch", "timeout_server", "fallback_nocheck")
+
+
+class LBHealthCheckTuningTable(NetBoxTable):
+    monitor: tables.Column = tables.Column(linkify=True)
+    tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_load_balancing_acl:lbhealthchecktuning_list")
+
+    class Meta(NetBoxTable.Meta):
+        model: type[Model] = LBHealthCheckTuning
+        fields: Sequence[str] = (
+            "pk",
+            "id",
+            "monitor",
+            "fall",
+            "rise",
+            "fast_interval",
+            "down_interval",
+            "http_method",
+            "tags",
+            "created",
+            "last_updated",
+        )
+        default_columns: Sequence[str] = ("monitor", "fall", "rise", "fast_interval", "down_interval")

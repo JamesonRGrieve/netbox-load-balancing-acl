@@ -61,6 +61,17 @@ pool.
 `MemberAssignment` can also attach a member to a `HealthMonitor`, where `backup` is meaningless,
 so `clean()` constrains the assignment to a `Pool`.
 
+### `LBFrontendTuning`, `LBBackendTuning`, `LBHealthCheckTuning` — HAProxy settings per object
+
+One-to-one satellites on the base plugin's `Listener`, `Pool` and `HealthMonitor`. A listener and a
+pool get their row automatically when they are created.
+
+- **Frontend:** client timeout, client-certificate (mTLS) policy, trusted CAs, exempt hosts and raw
+  pass-through lines.
+- **Backend:** server timeout, retries, redispatch, health-check request and logging, a no-check
+  fallback, and raw pass-through lines.
+- **Health check:** `fall`, `rise`, the transitional and down intervals, and the HTTP method.
+
 ## Why
 
 `netbox_load_balancing` stops at listener + pool + member. The routing decision, the frontend's
