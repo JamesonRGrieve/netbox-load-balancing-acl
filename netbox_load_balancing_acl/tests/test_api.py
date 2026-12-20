@@ -5,8 +5,10 @@ Composes the explicit CRUD mixins (not the GraphQL-inclusive APIViewTestCase) si
 ships no GraphQL type yet. Each created rule needs a fresh listener so the (listener, order)
 uniqueness constraint never trips inside the create batch; pools are real Pool rows."""
 
+from __future__ import annotations
+
 import unittest
-from typing import Any, ClassVar
+from typing import TYPE_CHECKING, Any, ClassVar
 
 from django.contrib.contenttypes.models import ContentType
 from ipam.models import IPAddress
@@ -21,6 +23,9 @@ from netbox_pki.models import PkiCertificateAuthority
 from utilities.testing import APIViewTestCases
 
 from netbox_load_balancing_acl.models import LBAcl, LBFrontendTuning, LBMemberHA, LBRoutingRule
+
+if TYPE_CHECKING:
+    from django.db.models import Model
 
 
 def _listener(name: str) -> Listener:
@@ -61,7 +66,9 @@ class LBRoutingRuleSetPathAPITest(_CRUD):
     """A root-scope set-path row made before 0015 (an OMG stub) must read back unchanged apart from the two new
     keys at their defaults; an all-scope row round-trips both fields."""
 
-    model = LBRoutingRule
+    create_data: ClassVar[list[dict[str, Any]]]
+
+    model: type[Model] = LBRoutingRule
     brief_fields: ClassVar[Any] = ["action_type", "display", "id", "listener", "order", "url"]
     bulk_update_data: ClassVar[Any] = {"set_path": "/moved"}
 
@@ -129,7 +136,9 @@ class LBRoutingRuleSetPathAPITest(_CRUD):
 
 
 class LBRoutingRuleAPITest(_CRUD):
-    model = LBRoutingRule
+    create_data: ClassVar[list[dict[str, Any]]]
+
+    model: type[Model] = LBRoutingRule
     brief_fields: ClassVar[Any] = ["action_type", "display", "id", "listener", "order", "url"]
     bulk_update_data: ClassVar[Any] = {"negate": True}
 
@@ -191,7 +200,9 @@ class LBRoutingRuleAPITest(_CRUD):
 
 
 class LBAclAPITest(_CRUD):
-    model = LBAcl
+    create_data: ClassVar[list[dict[str, Any]]]
+
+    model: type[Model] = LBAcl
     brief_fields: ClassVar[Any] = ["display", "id", "listener", "name", "order", "url"]
     bulk_update_data: ClassVar[Any] = {"negate": True}
 
@@ -233,7 +244,9 @@ class LBAclAPITest(_CRUD):
 
 
 class LBMemberHAAPITest(_CRUD):
-    model = LBMemberHA
+    create_data: ClassVar[list[dict[str, Any]]]
+
+    model: type[Model] = LBMemberHA
     brief_fields: ClassVar[Any] = ["assignment", "backup", "display", "id", "url"]
     bulk_update_data: ClassVar[Any] = {"backup": False}
 
@@ -256,7 +269,9 @@ class LBMemberHAAPITest(_CRUD):
 
 
 class LBFrontendTuningAPITest(_CRUD):
-    model = LBFrontendTuning
+    create_data: ClassVar[list[dict[str, Any]]]
+
+    model: type[Model] = LBFrontendTuning
     brief_fields: ClassVar[Any] = ["display", "id", "listener", "url"]
     bulk_update_data: ClassVar[Any] = {"custom_options": "option redispatch"}
 

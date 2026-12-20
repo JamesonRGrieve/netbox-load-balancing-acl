@@ -2,6 +2,8 @@
 """FilterSet tests against a real DB (no mocks): listener / target-pool scoping + choice filters.
 LBMemberHA additionally covers the pool filter, which traverses the assignment's generic FK."""
 
+from __future__ import annotations
+
 from django.contrib.contenttypes.models import ContentType
 from django.test import TestCase
 from ipam.models import IPAddress
@@ -41,6 +43,9 @@ def _assignment(pool: Pool, name: str, address: str) -> MemberAssignment:
 
 
 class LBRoutingRuleFilterSetTest(TestCase):
+    l1: Listener
+    l2: Listener
+
     queryset = manager(LBRoutingRule).all()
 
     @classmethod
@@ -106,6 +111,8 @@ class LBRoutingRuleFilterSetTest(TestCase):
 
 
 class LBMemberHAFilterSetTest(TestCase):
+    tolley_mirror: MemberAssignment
+
     queryset = manager(LBMemberHA).all()
 
     @classmethod

@@ -9,7 +9,7 @@ reproduce its whole action array at 0-diff instead of dropping the non-routing a
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, ClassVar
+from typing import TYPE_CHECKING, Any, ClassVar
 
 from django.contrib.postgres.fields import ArrayField
 from django.core.exceptions import ValidationError
@@ -24,6 +24,9 @@ from .choices import (
     LBRoutingMatchTypeChoices,
     LBRoutingPathScopeChoices,
 )
+
+if TYPE_CHECKING:
+    from netbox_pki.models import PkiCertificate
 
 # Cloudflare's proxy read timeout is fixed (100 s, non-Enterprise). Every edge request timeout
 # defaults to 1 s past it and may not be set at or below it, so Cloudflare is always the party
@@ -43,7 +46,7 @@ hostname_validator: RegexValidator = RegexValidator(
 class LBRoutingRule(NetBoxModel):
     """One HAProxy frontend action (use_backend host-route, header rewrite, or redirect)."""
 
-    listener = models.ForeignKey(
+    listener: models.ForeignKey[Any] = models.ForeignKey(
         "netbox_load_balancing.Listener",
         on_delete=models.CASCADE,
         related_name="routing_rules",
@@ -82,7 +85,7 @@ class LBRoutingRule(NetBoxModel):
     if TYPE_CHECKING:
         target_pool_id: int | None
 
-    target_pool = models.ForeignKey(
+    target_pool: models.ForeignKey[Any | None] = models.ForeignKey(
         "netbox_load_balancing.Pool",
         on_delete=models.PROTECT,
         related_name="routing_rules",
@@ -150,7 +153,7 @@ class LBRoutingRule(NetBoxModel):
     class Meta:
         ordering: ClassVar[list[str]] = ["listener", "order"]
         verbose_name = "LB Routing Rule"
-        constraints = (
+        constraints: tuple[models.UniqueConstraint, ...] = (
             models.UniqueConstraint(fields=["listener", "order"], name="lb_acl_routing_rule_listener_order"),
         )
 
@@ -250,7 +253,7 @@ class LBAcl(NetBoxModel):
     so a duplicate name simply ORs the conditions. Reproducing the live array byte-for-byte
     (for 0-diff adoption) therefore requires per-position ACL objects, which this provides."""
 
-    listener = models.ForeignKey(
+    listener: models.ForeignKey[Any] = models.ForeignKey(
         "netbox_load_balancing.Listener",
         on_delete=models.CASCADE,
         related_name="acls",
@@ -274,7 +277,9 @@ class LBAcl(NetBoxModel):
         ordering: ClassVar[list[str]] = ["listener", "order"]
         verbose_name = "LB ACL"
         verbose_name_plural = "LB ACLs"
-        constraints = (models.UniqueConstraint(fields=["listener", "order"], name="lb_acl_listener_order"),)
+        constraints: tuple[models.UniqueConstraint, ...] = (
+            models.UniqueConstraint(fields=["listener", "order"], name="lb_acl_listener_order"),
+        )
 
     def __str__(self) -> str:
         return f"{self.listener}[{self.order}]: {self.name} {self.match_type} {self.pattern}"
@@ -299,7 +304,7 @@ class LBListenerCertificate(NetBoxModel):
     device-assigned (ACME issuance yields the refid, which is recorded here to bind it).
     ``certificate`` links the netbox-pki certificate the refid holds (N2, card 593)."""
 
-    listener = models.ForeignKey(
+    listener: models.ForeignKey[Any] = models.ForeignKey(
         "netbox_load_balancing.Listener",
         on_delete=models.CASCADE,
         related_name="certificates",
@@ -319,7 +324,7 @@ class LBListenerCertificate(NetBoxModel):
         blank=True,
         help_text="Human note — e.g. the FQDN this cert covers (not sent to the device).",
     )
-    certificate = models.ForeignKey(
+    certificate: models.ForeignKey[PkiCertificate | None] = models.ForeignKey(
         "netbox_pki.PkiCertificate",
         on_delete=models.PROTECT,
         null=True,
@@ -332,7 +337,9 @@ class LBListenerCertificate(NetBoxModel):
         ordering: ClassVar[list[str]] = ["listener", "order"]
         verbose_name = "LB Listener Certificate"
         verbose_name_plural = "LB Listener Certificates"
-        constraints = (models.UniqueConstraint(fields=["listener", "order"], name="lb_listener_cert_listener_order"),)
+        constraints: tuple[models.UniqueConstraint, ...] = (
+            models.UniqueConstraint(fields=["listener", "order"], name="lb_listener_cert_listener_order"),
+        )
 
     def __str__(self) -> str:
         return f"{self.listener}[{self.order}]: {self.ssl_certificate}"
@@ -362,7 +369,7 @@ class LBMemberHA(NetBoxModel):
     if TYPE_CHECKING:
         assignment_id: int
 
-    assignment = models.OneToOneField(
+    assignment: models.OneToOneField[Any] = models.OneToOneField(
         "netbox_load_balancing.MemberAssignment",
         on_delete=models.CASCADE,
         related_name="ha",
@@ -441,7 +448,7 @@ class LBHealthCheckTuning(NetBoxModel):
     recovers — the difference between a 10ms blip causing a 30s outage and being
     invisible."""
 
-    monitor = models.OneToOneField(
+    monitor: models.OneToOneField[Any] = models.OneToOneField(
         "netbox_load_balancing.HealthMonitor",
         on_delete=models.CASCADE,
         related_name="tuning",
@@ -494,7 +501,7 @@ class LBBackendTuning(NetBoxModel):
     the generated config. Use for ``default-server`` overrides, ``option redispatch``,
     ``retry-on``, and any setting not covered by typed fields."""
 
-    pool = models.OneToOneField(
+    pool: models.OneToOneField[Any] = models.OneToOneField(
         "netbox_load_balancing.Pool",
         on_delete=models.CASCADE,
         related_name="tuning",
@@ -569,7 +576,7 @@ class LBFrontendTuning(NetBoxModel):
     after the generated config. Use for ``nbsrv()`` ACLs, ``use_backend`` fallbacks,
     and any setting not covered by typed fields or routing rules."""
 
-    listener = models.OneToOneField(
+    listener: models.OneToOneField[Any] = models.OneToOneField(
         "netbox_load_balancing.Listener",
         on_delete=models.CASCADE,
         related_name="tuning",

@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from __future__ import annotations
 
+from typing import Any
+
 from netbox.api.fields import SerializedPKRelatedField
 from netbox.api.serializers import NetBoxModelSerializer
 from netbox_load_balancing.api.serializers import (
@@ -25,12 +27,12 @@ from ..models import (
 
 
 class LBAclSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_load_balancing_acl-api:lbacl-detail")
+    url: Any = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_load_balancing_acl-api:lbacl-detail")
     listener: ListenerSerializer = ListenerSerializer(nested=True)
 
     class Meta:
         model = LBAcl
-        fields = (
+        fields: tuple[str, ...] = (
             "id",
             "url",
             "display",
@@ -46,11 +48,11 @@ class LBAclSerializer(NetBoxModelSerializer):
             "created",
             "last_updated",
         )
-        brief_fields = ("id", "url", "display", "listener", "order", "name")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "listener", "order", "name")
 
 
 class LBRoutingRuleSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(
+    url: Any = serializers.HyperlinkedIdentityField(
         view_name="plugins-api:netbox_load_balancing_acl-api:lbroutingrule-detail"
     )
     listener: ListenerSerializer = ListenerSerializer(nested=True)
@@ -58,7 +60,7 @@ class LBRoutingRuleSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = LBRoutingRule
-        fields = (
+        fields: tuple[str, ...] = (
             "id",
             "url",
             "display",
@@ -86,11 +88,11 @@ class LBRoutingRuleSerializer(NetBoxModelSerializer):
             "created",
             "last_updated",
         )
-        brief_fields = ("id", "url", "display", "listener", "order", "action_type")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "listener", "order", "action_type")
 
 
 class LBListenerCertificateSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(
+    url: Any = serializers.HyperlinkedIdentityField(
         view_name="plugins-api:netbox_load_balancing_acl-api:lblistenercertificate-detail"
     )
     listener: ListenerSerializer = ListenerSerializer(nested=True)
@@ -98,7 +100,7 @@ class LBListenerCertificateSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = LBListenerCertificate
-        fields = (
+        fields: tuple[str, ...] = (
             "id",
             "url",
             "display",
@@ -112,18 +114,20 @@ class LBListenerCertificateSerializer(NetBoxModelSerializer):
             "created",
             "last_updated",
         )
-        brief_fields = ("id", "url", "display", "listener", "order", "ssl_certificate")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "listener", "order", "ssl_certificate")
 
 
 class LBMemberHASerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:netbox_load_balancing_acl-api:lbmemberha-detail")
+    url: Any = serializers.HyperlinkedIdentityField(
+        view_name="plugins-api:netbox_load_balancing_acl-api:lbmemberha-detail"
+    )
     # The nested assignment carries both sides of the server line (member + assigned_object),
     # so no separate member/pool fields are needed to join this row to a backend.
     assignment: MemberAssignmentSerializer = MemberAssignmentSerializer(nested=True)
 
     class Meta:
         model = LBMemberHA
-        fields = (
+        fields: tuple[str, ...] = (
             "id",
             "url",
             "display",
@@ -138,18 +142,18 @@ class LBMemberHASerializer(NetBoxModelSerializer):
             "created",
             "last_updated",
         )
-        brief_fields = ("id", "url", "display", "assignment", "backup")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "assignment", "backup")
 
 
 class LBHealthCheckTuningSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(
+    url: Any = serializers.HyperlinkedIdentityField(
         view_name="plugins-api:netbox_load_balancing_acl-api:lbhealthchecktuning-detail"
     )
     monitor: HealthMonitorSerializer = HealthMonitorSerializer(nested=True)
 
     class Meta:
         model = LBHealthCheckTuning
-        fields = (
+        fields: tuple[str, ...] = (
             "id",
             "url",
             "display",
@@ -164,18 +168,18 @@ class LBHealthCheckTuningSerializer(NetBoxModelSerializer):
             "created",
             "last_updated",
         )
-        brief_fields = ("id", "url", "display", "monitor", "fall", "rise")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "monitor", "fall", "rise")
 
 
 class LBBackendTuningSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(
+    url: Any = serializers.HyperlinkedIdentityField(
         view_name="plugins-api:netbox_load_balancing_acl-api:lbbackendtuning-detail"
     )
     pool: PoolSerializer = PoolSerializer(nested=True)
 
     class Meta:
         model = LBBackendTuning
-        fields = (
+        fields: tuple[str, ...] = (
             "id",
             "url",
             "display",
@@ -194,11 +198,11 @@ class LBBackendTuningSerializer(NetBoxModelSerializer):
             "created",
             "last_updated",
         )
-        brief_fields = ("id", "url", "display", "pool", "retries")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "pool", "retries")
 
 
 class LBFrontendTuningSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(
+    url: Any = serializers.HyperlinkedIdentityField(
         view_name="plugins-api:netbox_load_balancing_acl-api:lbfrontendtuning-detail"
     )
     listener: ListenerSerializer = ListenerSerializer(nested=True)
@@ -212,7 +216,7 @@ class LBFrontendTuningSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = LBFrontendTuning
-        fields = (
+        fields: tuple[str, ...] = (
             "id",
             "url",
             "display",
@@ -227,4 +231,4 @@ class LBFrontendTuningSerializer(NetBoxModelSerializer):
             "created",
             "last_updated",
         )
-        brief_fields = ("id", "url", "display", "listener")
+        brief_fields: tuple[str, ...] = ("id", "url", "display", "listener")

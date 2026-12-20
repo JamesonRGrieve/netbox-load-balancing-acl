@@ -43,7 +43,7 @@ class LBRoutingRuleFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = LBRoutingRule
-        fields = ("id", "order", "negate", "case_sensitive", "acl_name")
+        fields: tuple[str, ...] = ("id", "order", "negate", "case_sensitive", "acl_name")
 
     def search(self, queryset: QuerySet[LBRoutingRule], name: str, value: str) -> QuerySet[LBRoutingRule]:
         return queryset.filter(
@@ -64,7 +64,7 @@ class LBAclFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = LBAcl
-        fields = ("id", "order", "name", "negate", "case_sensitive")
+        fields: tuple[str, ...] = ("id", "order", "name", "negate", "case_sensitive")
 
     def search(self, queryset: QuerySet[LBAcl], name: str, value: str) -> QuerySet[LBAcl]:
         return queryset.filter(
@@ -82,7 +82,7 @@ class LBListenerCertificateFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = LBListenerCertificate
-        fields = ("id", "order", "ssl_certificate")
+        fields: tuple[str, ...] = ("id", "order", "ssl_certificate")
 
     def search(
         self, queryset: QuerySet[LBListenerCertificate], name: str, value: str
@@ -109,7 +109,7 @@ class LBMemberHAFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = LBMemberHA
-        fields = ("id", "backup")
+        fields: tuple[str, ...] = ("id", "backup")
 
     def filter_pool(self, queryset: QuerySet[LBMemberHA], name: str, value: Iterable[Model]) -> QuerySet[LBMemberHA]:
         if not value:
@@ -131,7 +131,7 @@ class LBHealthCheckTuningFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = LBHealthCheckTuning
-        fields = ("id", "fall", "rise", "http_method")
+        fields: tuple[str, ...] = ("id", "fall", "rise", "http_method")
 
     def search(self, queryset: QuerySet[LBHealthCheckTuning], name: str, value: str) -> QuerySet[LBHealthCheckTuning]:
         return queryset.filter(Q(monitor__name__icontains=value))
@@ -144,7 +144,7 @@ class LBBackendTuningFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = LBBackendTuning
-        fields = ("id", "retries", "redispatch", "log_health_checks")
+        fields: tuple[str, ...] = ("id", "retries", "redispatch", "log_health_checks")
 
     def search(self, queryset: QuerySet[LBBackendTuning], name: str, value: str) -> QuerySet[LBBackendTuning]:
         return queryset.filter(Q(pool__name__icontains=value))
@@ -163,7 +163,7 @@ class LBFrontendTuningFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = LBFrontendTuning
-        fields = ("id", "client_auth_verify")
+        fields: tuple[str, ...] = ("id", "client_auth_verify")
 
     def filter_exempt_host(
         self, queryset: QuerySet[LBFrontendTuning], name: str, value: str

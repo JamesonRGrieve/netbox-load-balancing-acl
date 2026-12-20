@@ -36,7 +36,7 @@ class LBRoutingRuleForm(NetBoxModelForm):
 
     class Meta:
         model = LBRoutingRule
-        fields = (
+        fields: tuple[str, ...] = (
             "listener",
             "order",
             "action_type",
@@ -86,7 +86,16 @@ class LBAclForm(NetBoxModelForm):
 
     class Meta:
         model = LBAcl
-        fields = ("listener", "order", "name", "match_type", "pattern", "case_sensitive", "negate", "tags")
+        fields: tuple[str, ...] = (
+            "listener",
+            "order",
+            "name",
+            "match_type",
+            "pattern",
+            "case_sensitive",
+            "negate",
+            "tags",
+        )
 
 
 class LBAclFilterForm(NetBoxModelFilterSetForm):
@@ -110,7 +119,7 @@ class LBListenerCertificateForm(NetBoxModelForm):
 
     class Meta:
         model = LBListenerCertificate
-        fields = ("listener", "order", "ssl_certificate", "certificate", "description", "tags")
+        fields: tuple[str, ...] = ("listener", "order", "ssl_certificate", "certificate", "description", "tags")
 
 
 class LBListenerCertificateFilterForm(NetBoxModelFilterSetForm):
@@ -141,7 +150,7 @@ class LBMemberHAForm(NetBoxModelForm):
 
     class Meta:
         model = LBMemberHA
-        fields = (
+        fields: tuple[str, ...] = (
             "assignment",
             "backup",
             "ssl_client_cert",

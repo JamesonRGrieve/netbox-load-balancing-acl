@@ -1,10 +1,16 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from __future__ import annotations
 
+from collections.abc import Sequence
+from typing import TYPE_CHECKING
+
 import django_tables2 as tables
 from netbox.tables import NetBoxTable, columns
 
 from .models import LBAcl, LBListenerCertificate, LBMemberHA, LBRoutingRule
+
+if TYPE_CHECKING:
+    from django.db.models import Model
 
 # An empty list shows the table's dash, like a missing value.
 NO_ITEMS = (None, "", list[str]())
@@ -20,8 +26,8 @@ class LBRoutingRuleTable(NetBoxTable):
     exclude_paths: columns.ArrayColumn = columns.ArrayColumn(empty_values=NO_ITEMS)
 
     class Meta(NetBoxTable.Meta):
-        model = LBRoutingRule
-        fields = (
+        model: type[Model] = LBRoutingRule
+        fields: Sequence[str] = (
             "pk",
             "id",
             "listener",
@@ -46,7 +52,7 @@ class LBRoutingRuleTable(NetBoxTable):
             "created",
             "last_updated",
         )
-        default_columns = (
+        default_columns: Sequence[str] = (
             "listener",
             "order",
             "action_type",
@@ -63,8 +69,8 @@ class LBAclTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_load_balancing_acl:lbacl_list")
 
     class Meta(NetBoxTable.Meta):
-        model = LBAcl
-        fields = (
+        model: type[Model] = LBAcl
+        fields: Sequence[str] = (
             "pk",
             "id",
             "listener",
@@ -78,7 +84,7 @@ class LBAclTable(NetBoxTable):
             "created",
             "last_updated",
         )
-        default_columns = ("listener", "order", "name", "match_type", "pattern", "negate")
+        default_columns: Sequence[str] = ("listener", "order", "name", "match_type", "pattern", "negate")
 
 
 class LBListenerCertificateTable(NetBoxTable):
@@ -88,8 +94,8 @@ class LBListenerCertificateTable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_load_balancing_acl:lblistenercertificate_list")
 
     class Meta(NetBoxTable.Meta):
-        model = LBListenerCertificate
-        fields = (
+        model: type[Model] = LBListenerCertificate
+        fields: Sequence[str] = (
             "pk",
             "id",
             "listener",
@@ -101,7 +107,7 @@ class LBListenerCertificateTable(NetBoxTable):
             "created",
             "last_updated",
         )
-        default_columns = ("listener", "order", "ssl_certificate", "description")
+        default_columns: Sequence[str] = ("listener", "order", "ssl_certificate", "description")
 
 
 class LBMemberHATable(NetBoxTable):
@@ -112,8 +118,8 @@ class LBMemberHATable(NetBoxTable):
     tags: columns.TagColumn = columns.TagColumn(url_name="plugins:netbox_load_balancing_acl:lbmemberha_list")
 
     class Meta(NetBoxTable.Meta):
-        model = LBMemberHA
-        fields = (
+        model: type[Model] = LBMemberHA
+        fields: Sequence[str] = (
             "pk",
             "id",
             "assignment",
@@ -125,4 +131,4 @@ class LBMemberHATable(NetBoxTable):
             "created",
             "last_updated",
         )
-        default_columns = ("pool", "member", "backup", "description")
+        default_columns: Sequence[str] = ("pool", "member", "backup", "description")
