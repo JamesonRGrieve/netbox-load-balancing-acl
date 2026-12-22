@@ -68,6 +68,8 @@ class LBRoutingRuleSetPathAPITest(_CRUD):
 
     create_data: ClassVar[list[dict[str, Any]]]
 
+    # Its own query-count key: it lists the same model as another API test with other rows (NetBox 4.7).
+    query_count_model_label: ClassVar[str] = "lbroutingrule-setpath"
     model: type[Model] = LBRoutingRule
     brief_fields: ClassVar[Any] = ["action_type", "display", "id", "listener", "order", "url"]
     bulk_update_data: ClassVar[Any] = {"set_path": "/moved"}

@@ -35,20 +35,21 @@ class NetBoxLoadBalancingACLConfig(PluginConfig):
         # with QuerySetNotOrdered — silently blinding any consumer that
         # tolerates fetch failure (the tofu LB reader renders zero intent).
         # Supply a pk ordering at runtime for any upstream model missing one.
-        # Lives HERE (our plugin) so an upstream reinstall can't wipe it;
-        # drop when upstream restores the orderings.
+        # Lives HERE (our plugin) so an upstream reinstall can't wipe it.
+        # netbox_load_balancing 1.4.5 (NetBox 4.7) has the orderings again;
+        # drop this once no NetBox we support runs 1.3.x. Written without a
+        # branch, so it runs the same lines on either version.
         from netbox_load_balancing import models as lb_models
 
-        for model_name in (
+        names = (
             "LBServiceAssignment",
             "HealthMonitorAssignment",
             "PoolAssignment",
             "MemberAssignment",
             "VirtualIPPoolAssignment",
-        ):
-            model = getattr(lb_models, model_name, None)
-            if model is not None and not model._meta.ordering:
-                model._meta.ordering = ("pk",)
+        )
+        for model in filter(None, (getattr(lb_models, name, None) for name in names)):
+            model._meta.ordering = model._meta.ordering or ("pk",)
 
         from . import signals
 
