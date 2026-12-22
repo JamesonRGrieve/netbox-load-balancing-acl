@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 # netbox-load-balancing-acl
 
-A NetBox 4.6 plugin that adds the **one routing primitive** the third-party
+A NetBox 4.6 and 4.7 plugin that adds the **one routing primitive** the third-party
 [`netbox_load_balancing`](https://pypi.org/project/netbox-load-balancing/) plugin is missing:
 **host / SNI / path → backend-pool routing rules** (HAProxy ACLs).
 
