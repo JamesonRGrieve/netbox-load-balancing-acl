@@ -1,0 +1,6 @@
+{
+  "lbacl:api_list_objects": 13,
+  "lbfrontendtuning:api_list_objects": 14,
+  "lbmemberha:api_list_objects": 17,
+  "lbroutingrule:api_list_objects": 13
+}
