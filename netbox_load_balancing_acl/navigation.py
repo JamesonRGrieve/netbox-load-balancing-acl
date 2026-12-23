@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from netbox.plugins import PluginMenu, PluginMenuButton, PluginMenuItem
 
+from .menuperms import guarded
+
 _routing = PluginMenuItem(
     link="plugins:netbox_load_balancing_acl:lbroutingrule_list",
     link_text="Routing Rules",
@@ -62,3 +64,4 @@ menu: PluginMenu = PluginMenu(
     ),
     icon_class="mdi mdi-call-split",
 )
+menu = guarded(menu)
