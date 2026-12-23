@@ -5,6 +5,7 @@ from django.urls import URLPattern, path
 from netbox.views.generic import ObjectChangeLogView, ObjectJournalView
 
 from . import models, views
+from .bulk import bulk_for_lists
 
 urlpatterns: list[URLPattern] = [
     path("routing-rules/", views.LBRoutingRuleListView.as_view(), name="lbroutingrule_list"),
@@ -185,3 +186,4 @@ urlpatterns: list[URLPattern] = [
         kwargs={"model": models.LBHealthCheckTuning},
     ),
 ]
+urlpatterns += bulk_for_lists(urlpatterns)
