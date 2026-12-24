@@ -61,6 +61,7 @@ class LBRoutingRuleTable(NetBoxTable):
             "last_updated",
         )
         default_columns: Sequence[str] = (
+            "id",
             "listener",
             "order",
             "action_type",
@@ -162,6 +163,7 @@ class LBFrontendTuningTable(NetBoxTable):
             "last_updated",
         )
         default_columns: Sequence[str] = (
+            "id",
             "listener",
             "timeout_client",
             "client_auth_verify",
@@ -194,7 +196,7 @@ class LBBackendTuningTable(NetBoxTable):
             "created",
             "last_updated",
         )
-        default_columns: Sequence[str] = ("pool", "retries", "redispatch", "timeout_server", "fallback_nocheck")
+        default_columns: Sequence[str] = ("id", "pool", "retries", "redispatch", "timeout_server", "fallback_nocheck")
 
 
 class LBHealthCheckTuningTable(NetBoxTable):
@@ -216,4 +218,4 @@ class LBHealthCheckTuningTable(NetBoxTable):
             "created",
             "last_updated",
         )
-        default_columns: Sequence[str] = ("monitor", "fall", "rise", "fast_interval", "down_interval")
+        default_columns: Sequence[str] = ("id", "monitor", "fall", "rise", "fast_interval", "down_interval")
