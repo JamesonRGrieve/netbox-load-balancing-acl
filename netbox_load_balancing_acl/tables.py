@@ -140,7 +140,7 @@ class LBMemberHATable(NetBoxTable):
             "created",
             "last_updated",
         )
-        default_columns: Sequence[str] = ("pool", "member", "backup", "description")
+        default_columns: Sequence[str] = ("id", "pool", "member", "backup", "description")
 
 
 class LBFrontendTuningTable(NetBoxTable):
